@@ -8,7 +8,9 @@ import { Card } from '../components/ui/Card'
 import { Emoji } from '../components/ui/Emoji'
 import { getExercise } from '../data/exercises'
 import { getRoutine, routineTitle } from '../data/routines'
+import { CHALLENGE, challengeProgress, countsAsExercise, exerciseStreak } from '../lib/challenge'
 import { createId } from '../lib/id'
+import { miSemanaDay } from '../lib/miSemana'
 import { goBack, routeHref } from '../lib/router'
 import { unlockSound } from '../lib/sound'
 import { STORAGE_KEY } from '../lib/storage'
@@ -175,9 +177,22 @@ function ExerciseStep({
   )
 }
 
+function streakCheer(streak: number): string {
+  if (streak >= 30) return 'Ya es parte de ti.'
+  if (streak >= 14) return 'Dos semanas sin parar, qué orgullo.'
+  if (streak >= 7) return 'Una semana completa. Imparable.'
+  if (streak >= 3) return 'Ya se está volviendo costumbre.'
+  if (streak === 2) return 'Mañana van tres.'
+  return 'Mañana le sumas otro.'
+}
+
 function Summary({ session, onSaveNote }: { session: WorkoutSession; onSaveNote: (note: string) => void }) {
-  const { account } = useAppData()
+  const { account, data } = useAppData()
   const routine = getRoutine(session.routineId)
+  const counts = countsAsExercise(session)
+  const today = miSemanaDay(new Date(session.endedAt))
+  const streak = exerciseStreak(data, today)
+  const challenge = challengeProgress(data, today)
   const [note, setNote] = useState(session.note ?? '')
   const [saved, setSaved] = useState(false)
   const minutes = Math.max(1, Math.round((Date.parse(session.endedAt) - Date.parse(session.startedAt)) / 60_000))
@@ -192,10 +207,27 @@ function Summary({ session, onSaveNote }: { session: WorkoutSession; onSaveNote:
           {routineTitle(routine)} · {minutes} min
           {session.completedSets.length > 0 && ` · ${session.completedSets.length} series`}
         </p>
-        {completed && account.email && (
+        {counts && (
+          <div className="mx-auto mt-4 max-w-sm rounded-2xl bg-sage-50 px-4 py-3 ring-1 ring-sage-200/70">
+            <p className="text-lg font-bold text-sage-700">
+              {streak >= 2 ? `🔥 ¡${streak} días seguidos!` : '✨ ¡Primer día de tu racha!'}
+            </p>
+            <p className="mt-0.5 text-sm text-ink-700">
+              {challenge.completed
+                ? `Reto de ${challenge.goal} días logrado. Ahora le toca a ${CHALLENGE.next} 💪`
+                : `Reto: ${challenge.days} de ${challenge.goal} días. ${streakCheer(streak)}`}
+            </p>
+          </div>
+        )}
+        {counts && account.email && (
           <p className="mt-2 text-sm font-semibold text-sage-700">
             «Hacer ejercicio» se palomea en Mi Semana 💪
             {account.status === 'offline' && ' en cuanto vuelva el internet'}
+          </p>
+        )}
+        {counts && !account.email && (
+          <p className="mt-2 text-sm font-semibold text-rose-700">
+            Sin cuenta, este entrenamiento no llega a Mi Semana ni al widget. Entra en Más → Mis datos.
           </p>
         )}
         {!completed && <p className="mt-2 text-sm text-ink-500">Lo que hiciste cuenta. Parar a tiempo también es cuidarte.</p>}

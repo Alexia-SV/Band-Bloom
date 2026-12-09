@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { DEFAULT_WEEKLY_PLAN } from '../data/weeklyPlan'
 import { deleteCloudData, fetchCloud, markExerciseInMiSemana, pushDatos, pushSessions, unmarkRestInMiSemana } from '../lib/cloud'
 import { dayOf, toISODate } from '../lib/dates'
+import { countsAsExercise } from '../lib/challenge'
 import { createId } from '../lib/id'
 import { miSemanaDay } from '../lib/miSemana'
 import { MAX_TRAINING_DAYS, planFromTrainingDays } from '../lib/onboarding'
@@ -276,7 +277,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         sessions: [...current.sessions.filter((existing) => existing.id !== session.id), session],
       }))
       // Palomear Mi Semana solo al guardar la sesión por primera vez (no al agregarle la nota).
-      if (isNew && session.status === 'completed') sendMark({ day: miSemanaDay(new Date(session.endedAt)), kind: 'done' })
+      // También si la terminó antes pero hizo al menos una serie: ese día sí hubo ejercicio.
+      if (isNew && countsAsExercise(session)) sendMark({ day: miSemanaDay(new Date(session.endedAt)), kind: 'done' })
       const userId = userIdRef.current
       if (!userId || !ownAccount()) return
       // Si no hay internet, la sesión se queda aquí y la próxima sincronización la sube.

@@ -1,7 +1,9 @@
 import { Quote } from 'lucide-react'
 import { useMemo } from 'react'
+import { ChallengeCard } from '../components/home/ChallengeCard'
 import { QuickAccess } from '../components/home/QuickAccess'
 import { ReminderBanner } from '../components/home/ReminderBanner'
+import { SyncBanner } from '../components/home/SyncBanner'
 import { TodayCard } from '../components/home/TodayCard'
 import { WeeklyProgressCard } from '../components/home/WeeklyProgressCard'
 import { WeekStrip } from '../components/home/WeekStrip'
@@ -9,6 +11,7 @@ import { Card } from '../components/ui/Card'
 import { Emoji } from '../components/ui/Emoji'
 import { messageForDate } from '../data/messages'
 import { dayOf, formatLongDate, parseISODate, toISODate } from '../lib/dates'
+import { challengeProgress, exerciseStreak } from '../lib/challenge'
 import { buildDashboard } from '../lib/recommendation'
 import { useAppData } from '../state/useAppData'
 import { useNow } from '../state/useNow'
@@ -21,10 +24,13 @@ export function HomeScreen() {
   // `day` solo cambia cuando cambia la fecha, así no recalculamos cada minuto.
   const day = useMemo(() => parseISODate(today), [today])
   const summary = useMemo(() => buildDashboard(data, day), [data, day])
+  const challenge = useMemo(() => challengeProgress(data, today), [data, today])
+  const streak = useMemo(() => exerciseStreak(data, today), [data, today])
   const name = data.preferences.name.trim()
 
   return (
     <div className="space-y-5">
+      <SyncBanner />
       <ReminderBanner />
       <header>
         <h1 className="flex items-center gap-2 text-3xl font-bold tracking-tight">
@@ -46,6 +52,8 @@ export function HomeScreen() {
         onMarkRest={() => markRestDay(today)}
         onUndoRest={() => clearRestDay(today)}
       />
+
+      <ChallengeCard progress={challenge} streak={streak} />
 
       <Card tone="lavender" as="figure" className="px-6 py-5 text-center">
         <Quote size={18} className="mx-auto mb-2 text-bloom-400" aria-hidden="true" />
