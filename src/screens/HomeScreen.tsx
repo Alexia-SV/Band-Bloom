@@ -19,7 +19,7 @@ import { useNow } from '../state/useNow'
 /** Encabezado: gatita, "Band & Bloom" y la fecha, como "Mi Semana". */
 function Brand({ date, name }: { date: Date; name: string }) {
   return (
-    <header className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-end gap-x-2.5">
+    <header className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-end gap-x-2.5 lg:hidden">
       <img src={catSitting} alt="" className="h-[68px] w-[62px] object-contain object-bottom" />
       <div className="min-w-0">
         <h1 className="whitespace-nowrap leading-[0.9] text-bloom-800">
@@ -42,6 +42,34 @@ function Brand({ date, name }: { date: Date; name: string }) {
   )
 }
 
+/**
+ * Encabezado en computadora: el logo ya está en la barra lateral, así que aquí va el saludo
+ * y, a la derecha, la frase del día en papelito.
+ */
+function DesktopGreeting({ date, name, message }: { date: Date; name: string; message: string }) {
+  return (
+    <header className="hidden items-start gap-x-7 gap-y-5 lg:flex">
+      <div className="min-w-0">
+        <p className="cap text-bloom-600">{formatLongDate(date)}</p>
+        <h1 className="mt-1 leading-none text-bloom-800">
+          <span className="font-serif text-[40px] font-bold">{name ? 'Hola, ' : 'Hola'}</span>
+          {name && <span className="font-script text-5xl font-semibold text-bloom-600">{name}</span>}
+        </h1>
+      </div>
+      <div className="ml-auto flex max-w-[380px] flex-1 items-start gap-4">
+        <p className="note mt-2 flex-1 -rotate-[1.2deg] px-[18px] pb-2.5 pt-3.5 text-[22px]">{message} ♥</p>
+        <a
+          href={routeHref({ name: 'more-section', section: 'datos' })}
+          aria-label="Tu cuenta y sincronización"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-bloom-600 bg-white text-bloom-600 transition hover:bg-ink-100"
+        >
+          <UserRound size={18} aria-hidden="true" />
+        </a>
+      </div>
+    </header>
+  )
+}
+
 export function HomeScreen() {
   const { data, markRestDay, clearRestDay } = useAppData()
   const now = useNow()
@@ -59,26 +87,34 @@ export function HomeScreen() {
       <SyncBanner />
       <ReminderBanner />
       <Brand date={day} name={name} />
+      <DesktopGreeting date={day} name={name} message={messageForDate(day)} />
 
-      {/* Frase del día en papelito pegado */}
-      <p className="note mx-1.5 !mt-3.5 -rotate-1 px-4 pb-2.5 pt-3.5 text-[21px]">{messageForDate(day)} ♥</p>
+      {/* Frase del día en papelito pegado (en computadora va en el encabezado) */}
+      <p className="note mx-1.5 !mt-3.5 -rotate-1 px-4 pb-2.5 pt-3.5 text-[21px] lg:hidden">{messageForDate(day)} ♥</p>
 
-      <TodayCard
-        summary={summary}
-        now={day}
-        onMarkRest={() => markRestDay(today)}
-        onUndoRest={() => clearRestDay(today)}
-      />
+      {/* Teléfono: una columna. Computadora: lo de hoy a la izquierda; reto, lo que viene y atajos a la derecha. */}
+      <div className="space-y-4 lg:!mt-11 lg:grid lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start lg:gap-6 lg:space-y-0">
+        <div className="space-y-4 lg:space-y-5">
+          <TodayCard
+            summary={summary}
+            now={day}
+            onMarkRest={() => markRestDay(today)}
+            onUndoRest={() => clearRestDay(today)}
+          />
 
-      <WeekStrip week={summary.week} done={summary.strengthDoneThisWeek} goal={summary.weeklyGoal} />
+          <WeekStrip week={summary.week} done={summary.strengthDoneThisWeek} goal={summary.weeklyGoal} />
+        </div>
 
-      <ChallengeCard progress={challenge} streak={streak} />
+        <div className="space-y-4 lg:space-y-5">
+          <ChallengeCard progress={challenge} streak={streak} />
 
-      <UpcomingCard today={day} />
+          <UpcomingCard today={day} />
 
-      <QuickAccess />
+          <QuickAccess />
+        </div>
+      </div>
 
-      <p className="flex items-center justify-center gap-4 pt-4 font-script text-[28px] text-bloom-600" aria-hidden="true">
+      <p className="flex items-center justify-center gap-4 pt-4 font-script text-[28px] text-bloom-600 lg:hidden" aria-hidden="true">
         <span className="h-px w-16 bg-ink-200" />
         pasito a pasito
         <span className="h-px w-16 bg-ink-200" />

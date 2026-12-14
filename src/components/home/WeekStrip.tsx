@@ -20,8 +20,20 @@ function describeDay(day: DayStatus): string {
 /** Movilidad completa y estiramiento: días ligeros, en olivo. */
 const LIGHT_LABEL: Partial<Record<string, string>> = { mobility: 'Mov', 'mobility-full': 'Mov', stretch: 'Est' }
 
+/** Nombre corto de lo que toca, debajo del círculo en computadora: "Subidas", "Empujar", "Estiramiento". */
+function shortLabel(day: DayStatus): string {
+  if (day.routineId === 'stretch') return 'Estiramiento'
+  if (day.routineId && LIGHT_LABEL[day.routineId]) return 'Movilidad'
+  if (day.routineId) {
+    const name = getRoutine(day.routineId).name
+    const after = name.includes(':') ? name.slice(name.indexOf(':') + 1).trim() : name
+    return after.charAt(0).toUpperCase() + after.slice(1)
+  }
+  return day.slot.type === 'mobility-optional' ? 'Libre' : 'Descanso'
+}
+
 function DayMarker({ day }: { day: DayStatus }) {
-  const base = 'flex size-[30px] items-center justify-center rounded-full text-xs font-extrabold'
+  const base = 'flex size-[30px] items-center justify-center rounded-full text-xs font-extrabold lg:size-10 lg:text-[13px]'
   if (day.strengthDone || day.mobilityDone) {
     return (
       <span className={cn(base, day.strengthDone ? 'bg-bloom-600 text-bloom-50' : 'bg-sage-600 text-sage-50')}>
@@ -69,31 +81,37 @@ function encouragement(done: number, goal: number): string {
 export function WeekStrip({ week, done, goal }: { week: DayStatus[]; done: number; goal: number }) {
   const hasTrip = week.some((day) => day.special?.label.startsWith('Viaje'))
   return (
-    <section className="box px-3.5 pb-3 pt-3.5" aria-labelledby="week-title">
+    <section className="box px-3.5 pb-3 pt-3.5 lg:px-5 lg:pb-3.5 lg:pt-4" aria-labelledby="week-title">
       <div className="mb-3 flex items-center gap-2">
-        <h2 id="week-title" className="font-serif text-[19px] font-semibold text-bloom-800">
+        <h2 id="week-title" className="font-serif text-[19px] font-semibold text-bloom-800 lg:text-[21px]">
           Esta semana
         </h2>
         <span className="ml-auto rounded-full bg-blush px-2.5 py-0.5 text-xs font-extrabold text-bloom-600 tabular-nums">
           {done} de {goal}
         </span>
       </div>
-      <ol aria-label="Tu semana" className="grid grid-cols-7 gap-1.5">
+      <ol aria-label="Tu semana" className="grid grid-cols-7 gap-1.5 lg:gap-2">
         {week.map((day) => (
           <li
             key={day.date}
             aria-label={describeDay(day)}
             aria-current={day.isToday ? 'date' : undefined}
-            className="grid justify-items-center gap-1 text-center"
+            className={cn(
+              'grid content-start justify-items-center gap-1 text-center lg:gap-[5px] lg:rounded-[14px] lg:px-1 lg:pb-2.5 lg:pt-2',
+              day.isToday && 'lg:bg-bloom-50',
+            )}
           >
             <span aria-hidden="true" className="text-[10.5px] font-extrabold tracking-[0.1em] text-ink-500">
               {WEEKDAY_INITIAL[day.weekday]}
             </span>
-            <span aria-hidden="true" className="font-serif text-[15px] font-semibold text-bloom-800 tabular-nums">
+            <span aria-hidden="true" className="font-serif text-[15px] font-semibold text-bloom-800 tabular-nums lg:text-[17px]">
               {parseISODate(day.date).getDate()}
             </span>
             <span aria-hidden="true">
               <DayMarker day={day} />
+            </span>
+            <span aria-hidden="true" className="hidden text-xs font-bold leading-tight text-ink-700 lg:line-clamp-2">
+              {shortLabel(day)}
             </span>
           </li>
         ))}

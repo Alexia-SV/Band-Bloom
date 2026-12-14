@@ -17,7 +17,7 @@ export function UpcomingCard({ today }: { today: Date }) {
   if (items.length === 0) return null
   return (
     <section className="rounded-card bg-blush px-4 py-3.5" aria-labelledby="upcoming-title">
-      <h2 id="upcoming-title" className="mb-1 font-serif text-[19px] font-semibold text-bloom-800">
+      <h2 id="upcoming-title" className="mb-1 font-serif text-[19px] font-semibold text-bloom-800 lg:text-[21px]">
         Lo que se acerca
       </h2>
       <ul>

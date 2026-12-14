@@ -6,6 +6,8 @@ import { getRoutine, routineTitle } from '../../data/routines'
 import { capitalize, parseISODate, WEEKDAY_NAME, weekdayKey } from '../../lib/dates'
 import type { DashboardSummary } from '../../lib/recommendation'
 import { routeHref } from '../../lib/router'
+import { phasesForItem } from '../../lib/timer'
+import { cn } from '../../lib/tones'
 import type { SpecialDay } from '../../data/specialDays'
 import type { Routine, RoutineId } from '../../types'
 import catFace from '../../assets/cats/gata-calica-cara.svg'
@@ -96,9 +98,9 @@ function Shell({
   children: ReactNode
 }) {
   return (
-    <section className="box mt-9 px-[18px] pb-4 pt-4" aria-labelledby="today-title">
+    <section className="box mt-9 px-[18px] pb-4 pt-4 lg:mt-0 lg:px-6 lg:pb-[22px] lg:pt-5" aria-labelledby="today-title">
       {cat === 'face' ? (
-        <img src={catFace} alt="" className="pointer-events-none absolute -top-[33px] right-[22px] h-11 w-[62px]" />
+        <img src={catFace} alt="" className="pointer-events-none absolute -top-[33px] right-[22px] h-11 w-[62px] lg:right-[30px]" />
       ) : (
         <img src={catSleep} alt="" className="pointer-events-none absolute -top-[38px] right-[20px] h-[59px] w-[92px]" />
       )}
@@ -106,13 +108,69 @@ function Shell({
         <span className="size-[9px] rounded-full bg-peach-500" aria-hidden="true" />
         {eyebrow}
       </p>
-      <h2 id="today-title" className="mt-1.5 font-serif text-[26px] font-semibold leading-tight text-bloom-800">
+      <h2 id="today-title" className="mt-1.5 font-serif text-[26px] font-semibold leading-tight text-bloom-800 lg:text-[34px] lg:leading-[1.1]">
         {title}
       </h2>
       {children}
       {special && <SpecialNote special={special} />}
       {fallback && <FallbackLink routineId={fallback} />}
     </section>
+  )
+}
+
+/** Tramos tranquilos (calentar, plano, enfriar, estirar) frente a los de esfuerzo. */
+const EASY = /plano|tranquil|suave|recuper|enfr|calent|estir/i
+
+/**
+ * En computadora, para las rutinas de caminadora: una barrita con cómo se reparten los minutos,
+ * con tramos de esfuerzo en vino y tramos tranquilos en olivo.
+ */
+function TimeSplit({ routine }: { routine: Routine }) {
+  const parts: Array<{ seconds: number; easy: boolean }> = []
+  for (const item of routine.items) {
+    const exercise = getExercise(item.exerciseId)
+    const phases = phasesForItem(item.target, exercise?.target ?? '')
+    if (!phases) continue
+    const wholeEasy = EASY.test(exercise?.name ?? '') || /warmup|cooldown|stretch/.test(item.exerciseId)
+    for (let set = 0; set < item.sets; set++) {
+      for (const phase of phases) parts.push({ seconds: phase.seconds, easy: wholeEasy || EASY.test(phase.label) })
+    }
+  }
+  // Tramos seguidos del mismo tipo se juntan en uno.
+  const merged = parts.reduce<typeof parts>((acc, part) => {
+    const last = acc[acc.length - 1]
+    if (last && last.easy === part.easy) last.seconds += part.seconds
+    else acc.push({ ...part })
+    return acc
+  }, [])
+  const total = merged.reduce((sum, part) => sum + part.seconds, 0)
+  if (merged.length < 2 || total === 0) return null
+  return (
+    <div className="mt-3.5 hidden lg:block">
+      <p className="flex justify-between text-[11px] font-extrabold uppercase tracking-[0.12em] text-ink-500">
+        <span>Así se reparte</span>
+        <span>{routine.durationLabel}</span>
+      </p>
+      <div className="mt-1.5 flex h-3.5 gap-[3px]" aria-hidden="true">
+        {merged.map((part, index) => (
+          <i
+            key={index}
+            style={{ flex: `${part.seconds} 1 0` }}
+            className={cn('block rounded-[4px] first:rounded-l-full last:rounded-r-full', part.easy ? 'bg-sage-200' : 'bg-bloom-600')}
+          />
+        ))}
+      </div>
+      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold text-ink-500">
+        <span className="inline-flex items-center gap-1.5">
+          <i className="size-2.5 rounded-[3px] bg-bloom-600" aria-hidden="true" />
+          Esfuerzo
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <i className="size-2.5 rounded-[3px] bg-sage-200" aria-hidden="true" />
+          Paso tranquilo
+        </span>
+      </p>
+    </div>
   )
 }
 
@@ -135,40 +193,51 @@ function RoutineBody({ routine, onMarkRest, children }: { routine: Routine; onMa
         ))}
       </ul>
       {children}
-      <ol className="mt-3.5 space-y-1.5 text-sm">
-        {warmUp && (
-          <li className="flex items-baseline gap-2.5 text-ink-500">
-            <span className="w-[18px] shrink-0 font-serif text-base font-semibold text-sage-600" aria-hidden="true">~</span>
-            Calentamiento · {warmUp.durationLabel}
-          </li>
-        )}
-        {shown.map((item, i) => (
-          <li key={`${item.exerciseId}-${i}`} className="flex items-baseline gap-2.5">
-            <span className="w-[18px] shrink-0 font-serif text-base font-semibold text-bloom-600">{i + 1}</span>
-            <span className="min-w-0">
-              {getExercise(item.exerciseId)?.name}{' '}
-              <span className="whitespace-nowrap font-bold text-ink-500">
-                · {item.sets > 1 ? `${item.sets} × ${item.target}` : item.target}
+      <div className="lg:mt-[18px] lg:grid lg:grid-cols-[minmax(0,1fr)_220px] lg:items-start lg:gap-6">
+        <ol className="mt-3.5 space-y-1.5 text-sm lg:mt-0 lg:space-y-2.5 lg:text-[15px]">
+          {warmUp && (
+            <li className="flex items-baseline gap-2.5 text-ink-500">
+              <span className="w-[18px] shrink-0 font-serif text-base font-semibold text-sage-600" aria-hidden="true">~</span>
+              Calentamiento · {warmUp.durationLabel}
+            </li>
+          )}
+          {shown.map((item, i) => (
+            <li key={`${item.exerciseId}-${i}`} className="flex items-baseline gap-2.5">
+              <span className="w-[18px] shrink-0 font-serif text-base font-semibold text-bloom-600">{i + 1}</span>
+              <span className="min-w-0">
+                {getExercise(item.exerciseId)?.name}{' '}
+                <span className="whitespace-nowrap font-bold text-ink-500">
+                  · {item.sets > 1 ? `${item.sets} × ${item.target}` : item.target}
+                </span>
               </span>
-            </span>
-          </li>
-        ))}
-        {more > 0 && (
-          <li className="pl-7 text-ink-500">
-            <a href={routeHref({ name: 'routine', id: routine.id })} className="font-bold text-bloom-600 underline underline-offset-4">
-              y {more} más
-            </a>
-          </li>
-        )}
-      </ol>
-      <LinkButton href={routeHref({ name: 'workout', routineId: routine.id })} icon={Play} className="mt-4 w-full">
-        Empezar
-      </LinkButton>
-      <div className="mt-1 flex justify-center">
-        <TextButton onClick={onMarkRest} icon={Moon}>
-          Hoy prefiero descansar
-        </TextButton>
+            </li>
+          ))}
+          {more > 0 && (
+            <li className="pl-7 text-ink-500">
+              <a href={routeHref({ name: 'routine', id: routine.id })} className="font-bold text-bloom-600 underline underline-offset-4">
+                y {more} más
+              </a>
+            </li>
+          )}
+        </ol>
+        <div className="lg:grid lg:gap-2.5">
+          <LinkButton href={routeHref({ name: 'workout', routineId: routine.id })} icon={Play} className="mt-4 w-full lg:mt-0">
+            Empezar
+          </LinkButton>
+          <a
+            href={routeHref({ name: 'routine', id: routine.id })}
+            className="hidden min-h-11 items-center justify-center rounded-full border-[1.5px] border-bloom-600 text-[13px] font-extrabold text-bloom-600 transition hover:bg-ink-100 lg:flex"
+          >
+            Ver la rutina completa
+          </a>
+          <div className="mt-1 flex justify-center lg:mt-0">
+            <TextButton onClick={onMarkRest} icon={Moon}>
+              Hoy prefiero descansar
+            </TextButton>
+          </div>
+        </div>
       </div>
+      {routine.continuous && <TimeSplit routine={routine} />}
     </>
   )
 }

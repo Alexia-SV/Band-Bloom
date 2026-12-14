@@ -12,7 +12,7 @@ const SHORTCUTS: Array<{ id: RoutineId; label: string; duration: string; emoji: 
 export function QuickAccess() {
   return (
     <section aria-labelledby="quick-access-title">
-      <h2 id="quick-access-title" className="mb-3 font-serif text-[19px] font-semibold text-bloom-800">
+      <h2 id="quick-access-title" className="mb-3 font-serif text-[19px] font-semibold text-bloom-800 lg:text-[21px]">
         ¿Poco tiempo o poca energía?
       </h2>
       <ul className="grid grid-cols-3 gap-2.5">

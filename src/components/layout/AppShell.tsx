@@ -1,6 +1,7 @@
 import { TriangleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { Route } from '../../lib/router'
+import { cn } from '../../lib/tones'
 import { useAppData } from '../../state/useAppData'
 import { NavBar } from './NavBar'
 
@@ -22,9 +23,13 @@ function StorageNotice() {
   )
 }
 
-export function AppShell({ route, children }: { route: Route; children: ReactNode }) {
+/**
+ * `wide`: pantallas que en computadora se acomodan a dos columnas (Inicio, Rutinas, Progreso).
+ * Las demás se quedan en una columna cómoda de leer.
+ */
+export function AppShell({ route, wide = false, children }: { route: Route; wide?: boolean; children: ReactNode }) {
   return (
-    <div className="min-h-dvh md:pl-24">
+    <div className="min-h-dvh md:pl-24 lg:pl-[248px]">
       {/* Botón y no enlace: un href="#…" chocaría con el router basado en hash. */}
       <button
         type="button"
@@ -36,7 +41,10 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
       <main
         id="contenido"
         tabIndex={-1}
-        className="mx-auto w-full max-w-md px-4 outline-none pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-[calc(1rem+env(safe-area-inset-top))] md:max-w-2xl md:px-8 md:pb-12 md:pt-10"
+        className={cn(
+          'mx-auto w-full max-w-md px-4 outline-none pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-[calc(1rem+env(safe-area-inset-top))] md:max-w-2xl md:px-8 md:pb-12 md:pt-10',
+          wide && 'lg:max-w-[1208px] lg:px-11 lg:pt-[30px]',
+        )}
       >
         <StorageNotice />
         {children}

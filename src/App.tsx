@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { AppShell } from './components/layout/AppShell'
 import { routeHref, useRoute, type MoreSection } from './lib/router'
+import { useIsDesktop } from './state/useMediaQuery'
 import { ExerciseDetailScreen } from './screens/ExerciseDetailScreen'
 import { HomeScreen } from './screens/HomeScreen'
 import { OnboardingScreen } from './screens/OnboardingScreen'
@@ -39,6 +40,7 @@ export default function App() {
   const route = useRoute()
   const routeKey = routeHref(route)
   const { data } = useAppData()
+  const isDesktop = useIsDesktop()
 
   // Al cambiar de pantalla, empezar desde arriba.
   useEffect(() => {
@@ -63,7 +65,8 @@ export default function App() {
       screen = <RoutinesScreen />
       break
     case 'routine':
-      screen = <RoutinePreviewScreen routineId={route.id} />
+      // En computadora la rutina se abre junto a la lista; en el teléfono, en su propia pantalla.
+      screen = isDesktop ? <RoutinesScreen selectedId={route.id} /> : <RoutinePreviewScreen routineId={route.id} />
       break
     case 'progress':
       screen = <ProgressScreen />
@@ -79,10 +82,13 @@ export default function App() {
       break
   }
 
-  // `key` reinicia el estado local (pestañas, formularios) al cambiar de pantalla.
+  // `key` reinicia el estado local (pestañas, formularios) al cambiar de pantalla. En computadora la lista de
+  // rutinas se queda montada al elegir otra rutina, para no perder la pestaña (Todas, Favoritas).
+  const splitRoutines = isDesktop && (route.name === 'routines' || route.name === 'routine')
+  const wide = route.name === 'home' || route.name === 'progress' || splitRoutines
   return (
-    <AppShell route={route}>
-      <div key={routeKey}>{screen}</div>
+    <AppShell route={route} wide={wide}>
+      <div key={splitRoutines ? 'rutinas' : routeKey}>{screen}</div>
     </AppShell>
   )
 }

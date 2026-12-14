@@ -20,10 +20,10 @@ export function ChallengeCard({ progress, streak }: { progress: ChallengeProgres
   const p = progress
   const todayPending = p.started && !p.completed && p.today !== 'done'
   return (
-    <section className="relative mt-8 rounded-card bg-bloom-600 px-[18px] py-4 text-bloom-50" aria-labelledby="challenge-title">
+    <section className="relative mt-8 rounded-card bg-bloom-600 px-[18px] py-4 text-bloom-50 lg:mt-0 lg:px-[22px] lg:py-[18px]" aria-labelledby="challenge-title">
       <img src={catBlack} alt="" className="pointer-events-none absolute -top-[27px] left-[22px] h-7 w-[50px]" />
       <div className="flex items-baseline gap-2">
-        <h2 id="challenge-title" className="font-serif text-[19px] font-semibold">
+        <h2 id="challenge-title" className="font-serif text-[19px] font-semibold lg:text-[21px]">
           Reto de {p.goal} días
         </h2>
         {p.started && !p.completed && <span className="ml-auto text-xs opacity-85">termina el {shortDate(p.endsOn)}</span>}

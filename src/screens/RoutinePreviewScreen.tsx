@@ -10,23 +10,31 @@ import { goBack, routeHref } from '../lib/router'
 import { cn, gearTone } from '../lib/tones'
 import type { RoutineId } from '../types'
 
-/** Detalle de la rutina: calentamiento + ejercicios, cada uno con dibujo y enlace a su explicación. */
-export function RoutinePreviewScreen({ routineId }: { routineId: RoutineId }) {
+/**
+ * Detalle de la rutina: calentamiento + ejercicios, cada uno con dibujo y enlace a su explicación.
+ * `embedded`: va dentro de "Rutinas" en computadora, junto a la lista (sin botón de regresar, con el
+ * calentamiento y los ejercicios lado a lado).
+ */
+export function RoutinePreviewScreen({ routineId, embedded = false }: { routineId: RoutineId; embedded?: boolean }) {
   const routine = getRoutine(routineId)
   const warmUp = getWarmUp(routineId)
   const sets = routine.items.reduce((total, item) => total + item.sets, 0)
+  // Dentro de "Rutinas" el título de la página es "Rutinas"; el de la rutina baja a h2.
+  const TitleTag = embedded ? 'h2' : 'h1'
 
   return (
     <div className="space-y-5">
       <div className="flex items-center gap-2.5">
-        <button
-          type="button"
-          onClick={() => goBack({ name: 'routines' })}
-          aria-label="Regresar"
-          className="inline-flex size-11 items-center justify-center rounded-full border-[1.5px] border-bloom-600 bg-white text-bloom-600 transition hover:bg-ink-100"
-        >
-          <ArrowLeft size={20} aria-hidden="true" />
-        </button>
+        {!embedded && (
+          <button
+            type="button"
+            onClick={() => goBack({ name: 'routines' })}
+            aria-label="Regresar"
+            className="inline-flex size-11 items-center justify-center rounded-full border-[1.5px] border-bloom-600 bg-white text-bloom-600 transition hover:bg-ink-100"
+          >
+            <ArrowLeft size={20} aria-hidden="true" />
+          </button>
+        )}
         <span className="cap text-bloom-600">{routine.letter ? `Rutina ${routine.letter}` : 'Rutina'}</span>
         <span className="ml-auto flex items-center gap-2">
           <FavoriteButton routineId={routine.id} />
@@ -35,7 +43,7 @@ export function RoutinePreviewScreen({ routineId }: { routineId: RoutineId }) {
       </div>
 
       <header>
-        <h1 className="font-serif text-[32px] font-semibold leading-[1.08] text-bloom-800">{routine.name}</h1>
+        <TitleTag className="font-serif text-[32px] font-semibold leading-[1.08] text-bloom-800 lg:text-4xl">{routine.name}</TitleTag>
         {routine.about && <p className="mt-3 text-[15px] leading-relaxed text-ink-700">{routine.about}</p>}
       </header>
 
@@ -68,56 +76,66 @@ export function RoutinePreviewScreen({ routineId }: { routineId: RoutineId }) {
         <p className="mt-2 text-sm text-ink-500">Trabaja: {routine.muscleGroups.join(' · ')}</p>
       </section>
 
-      <LinkButton href={routeHref({ name: 'workout', routineId })} icon={Play} className="w-full">
+      <LinkButton href={routeHref({ name: 'workout', routineId })} icon={Play} className={cn('w-full', embedded && 'lg:w-auto lg:px-8')}>
         Empezar rutina
       </LinkButton>
 
-      {warmUp && (
-        <section aria-labelledby="warmup-title" className="rounded-card bg-sage-100 p-4">
-          <h2 id="warmup-title" className="flex items-center gap-2 text-[15px] font-extrabold text-sage-700">
-            <Leaf size={18} aria-hidden="true" />
-            Calentamiento · {warmUp.durationLabel}
+      <div
+        className={cn(
+          'space-y-5',
+          embedded && 'lg:!mt-12 lg:grid lg:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)] lg:items-start lg:gap-5 lg:space-y-0',
+        )}
+      >
+        {warmUp && (
+          <section aria-labelledby="warmup-title" className="rounded-card bg-sage-100 p-4">
+            <h2 id="warmup-title" className="flex items-center gap-2 text-[15px] font-extrabold text-sage-700">
+              <Leaf size={18} aria-hidden="true" />
+              Calentamiento · {warmUp.durationLabel}
+            </h2>
+            <p className="mt-1 text-sm text-sage-700">
+              {warmUp.focus} Movimientos suaves y controlados: no se trata de cansarte.
+            </p>
+            <ol className="mt-3 space-y-2">
+              {warmUp.items.map((item, index) => (
+                <li key={item.exerciseId}>
+                  <ExerciseListItem
+                    href={routeHref({ name: 'exercise', routineId, part: 'warmup', index })}
+                    exerciseId={item.exerciseId}
+                    number={index + 1}
+                    detail={item.target}
+                    tone="sage"
+                  />
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+
+        <section
+          aria-labelledby="exercise-list-title"
+          className={cn('box !mt-14 px-4 pb-2 pt-3.5', embedded && 'lg:!mt-0', embedded && !warmUp && 'lg:col-span-2')}
+        >
+          <img src={catSleep} alt="" className="pointer-events-none absolute -top-[38px] right-5 h-[59px] w-[92px]" />
+          <h2 id="exercise-list-title" className="font-serif text-[19px] font-semibold text-bloom-800">
+            Los ejercicios
           </h2>
-          <p className="mt-1 text-sm text-sage-700">
-            {warmUp.focus} Movimientos suaves y controlados: no se trata de cansarte.
-          </p>
-          <ol className="mt-3 space-y-2">
-            {warmUp.items.map((item, index) => (
-              <li key={item.exerciseId}>
+          <ol>
+            {routine.items.map((item, index) => (
+              <li key={item.exerciseId} className="border-t border-dashed border-ink-200 first:border-t-0">
                 <ExerciseListItem
-                  href={routeHref({ name: 'exercise', routineId, part: 'warmup', index })}
+                  href={routeHref({ name: 'exercise', routineId, part: 'main', index })}
                   exerciseId={item.exerciseId}
-                  number={index + 1}
-                  detail={item.target}
-                  tone="sage"
+                  sets={item.sets}
+                  target={item.target}
+                  detail={item.band === 'purple' ? 'Liga morada (X-Heavy)' : undefined}
+                  cue={item.cue}
+                  tone={routine.tone}
                 />
               </li>
             ))}
           </ol>
         </section>
-      )}
-
-      <section aria-labelledby="exercise-list-title" className="box !mt-14 px-4 pb-2 pt-3.5">
-        <img src={catSleep} alt="" className="pointer-events-none absolute -top-[38px] right-5 h-[59px] w-[92px]" />
-        <h2 id="exercise-list-title" className="font-serif text-[19px] font-semibold text-bloom-800">
-          Los ejercicios
-        </h2>
-        <ol>
-          {routine.items.map((item, index) => (
-            <li key={item.exerciseId} className="border-t border-dashed border-ink-200 first:border-t-0">
-              <ExerciseListItem
-                href={routeHref({ name: 'exercise', routineId, part: 'main', index })}
-                exerciseId={item.exerciseId}
-                sets={item.sets}
-                target={item.target}
-                detail={item.band === 'purple' ? 'Liga morada (X-Heavy)' : undefined}
-                cue={item.cue}
-                tone={routine.tone}
-              />
-            </li>
-          ))}
-        </ol>
-      </section>
+      </div>
 
       <div className="flex gap-3 rounded-card bg-blush p-4">
         <Info size={20} className="mt-0.5 shrink-0 text-bloom-600" aria-hidden="true" />
@@ -137,9 +155,11 @@ export function RoutinePreviewScreen({ routineId }: { routineId: RoutineId }) {
         </p>
       </div>
 
-      <p className="text-center font-script text-2xl text-bloom-600" aria-hidden="true">
-        pasito a pasito
-      </p>
+      {!embedded && (
+        <p className="text-center font-script text-2xl text-bloom-600" aria-hidden="true">
+          pasito a pasito
+        </p>
+      )}
     </div>
   )
 }
