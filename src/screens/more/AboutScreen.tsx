@@ -38,9 +38,8 @@ export function AboutScreen() {
           Créditos
         </h2>
         <ul className="mt-3 space-y-1.5 text-sm text-ink-700">
-          <li>Emoji: Microsoft Fluent Emoji, versión plana (licencia MIT, © Microsoft Corporation).</li>
           <li>Gatitas: dibujos originales, los mismos de Mi Semana.</li>
-          <li>Íconos de línea: Lucide (licencia ISC).</li>
+          <li>Íconos: Lucide (licencia ISC).</li>
           <li>Ilustraciones de ejercicios: dibujos originales de Band &amp; Bloom.</li>
           <li>Tipografía: Playfair Display, Dancing Script, Caveat y Nunito Sans (SIL Open Font License), incluidas en la app.</li>
           <li>Hecha con React, TypeScript, Vite y Tailwind CSS.</li>

@@ -44,7 +44,7 @@ const FAQ: Array<{ question: string; answer: string }> = [
   {
     question: '¿La app me manda notificaciones?',
     answer:
-      'Band & Bloom no manda notificaciones propias: si la abres después de tu hora de recordatorio, verás un aviso dentro de la app. Si usas Mi Semana con las notificaciones activadas (la campana 🔔), te avisa a las 11 p. m. cuando no has hecho ejercicio, aunque todo esté cerrado. Otra opción es agregar el recordatorio a tu calendario desde Más → Recordatorios, o crear una automatización en la app Atajos.',
+      'Band & Bloom no manda notificaciones propias: si la abres después de tu hora de recordatorio, verás un aviso dentro de la app. Si usas Mi Semana con las notificaciones activadas (el ícono de la campana), te avisa a las 11 p. m. cuando no has hecho ejercicio, aunque todo esté cerrado. Otra opción es agregar el recordatorio a tu calendario desde Más → Recordatorios, o crear una automatización en la app Atajos.',
   },
   {
     question: '¿Puedo cambiar mis días de entrenamiento?',

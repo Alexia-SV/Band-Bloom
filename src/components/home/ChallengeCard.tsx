@@ -2,6 +2,7 @@ import catBlack from '../../assets/cats/gata-negra-asoma.svg'
 import { CHALLENGE, type ChallengeProgress } from '../../lib/challenge'
 import { parseISODate } from '../../lib/dates'
 import { cn } from '../../lib/tones'
+import { HeartText } from '../ui/HeartText'
 
 const shortDate = (iso: string) =>
   new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short' }).format(parseISODate(iso)).replace('.', '')
@@ -55,7 +56,7 @@ export function ChallengeCard({ progress, streak }: { progress: ChallengeProgres
           />
         ))}
       </div>
-      <p className="mt-3 font-hand text-xl leading-tight">{message(p, streak)}</p>
+      <p className="mt-3 font-hand text-xl leading-tight"><HeartText text={message(p, streak)} /></p>
       {p.started && !p.completed && (
         <p className="mt-1 text-xs opacity-80">Movilidad y estiramiento también suman. Un descanso marcado no rompe el reto.</p>
       )}

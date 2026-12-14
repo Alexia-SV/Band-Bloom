@@ -1,3 +1,4 @@
+import { NotebookPen } from 'lucide-react'
 import { getRoutine, routineTitle } from '../../data/routines'
 import { parseISODate } from '../../lib/dates'
 import { sessionKind, sessionMinutes } from '../../lib/progress'
@@ -24,7 +25,7 @@ export function SessionHistory({ sessions, emptyText }: SessionHistoryProps) {
         Historial
       </h2>
       {sessions.length === 0 ? (
-        <EmptyState emoji="spiral-notepad" title="Sin entrenamientos aquí">
+        <EmptyState icon={NotebookPen} title="Sin entrenamientos aquí">
           {emptyText}
         </EmptyState>
       ) : (

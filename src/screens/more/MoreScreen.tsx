@@ -1,16 +1,28 @@
-import { Settings } from 'lucide-react'
+import {
+  Bell,
+  CalendarDays,
+  CircleHelp,
+  Flower2,
+  Infinity as BandIcon,
+  Lightbulb,
+  type LucideIcon,
+  NotebookPen,
+  Settings,
+  SlidersHorizontal,
+  Smartphone,
+  UserRound,
+} from 'lucide-react'
 import { ListRow } from '../../components/ui/ListRow'
 import { ScreenHeader } from '../../components/ui/ScreenHeader'
 import { routeHref, type MoreSection } from '../../lib/router'
 import { useAppData } from '../../state/useAppData'
-import type { EmojiName } from '../../data/emoji'
 import type { Tone } from '../../types'
 import { APP_VERSION } from '../../data/app'
 import { formatTime } from '../../lib/reminders'
 
 interface Row {
   section: MoreSection
-  emoji: EmojiName
+  icon: LucideIcon
   tone: Tone
   title: string
   subtitle: string
@@ -24,31 +36,31 @@ export function MoreScreen() {
     {
       title: 'Mi entrenamiento',
       rows: [
-        { section: 'ligas', emoji: 'flexed-biceps', tone: 'rose', title: 'Mis ligas', subtitle: 'Rosa (Light) · Morada (X-Heavy)' },
+        { section: 'ligas', icon: BandIcon, tone: 'rose', title: 'Mis ligas', subtitle: 'Rosa (Light) · Morada (X-Heavy)' },
         {
           section: 'horario',
-          emoji: 'calendar',
+          icon: CalendarDays,
           tone: 'lavender',
           title: 'Horario de entrenamiento',
           subtitle: `${strengthDays} días de fuerza por semana`,
         },
         {
           section: 'preferencias',
-          emoji: 'gear',
+          icon: SlidersHorizontal,
           tone: 'sky',
           title: 'Preferencias',
           subtitle: data.preferences.preferredSession === 'short' ? 'Sesiones de 10 min' : 'Sesiones de 15–25 min',
         },
         {
           section: 'recordatorios',
-          emoji: 'bell',
+          icon: Bell,
           tone: 'lavender',
           title: 'Recordatorios',
           subtitle: data.reminders.enabled ? `${formatTime(data.reminders.time)} · dentro de la app` : 'Desactivados',
         },
         {
           section: 'notas',
-          emoji: 'spiral-notepad',
+          icon: NotebookPen,
           tone: 'peach',
           title: 'Notas personales',
           subtitle: data.notes.length ? `${data.notes.length} ${data.notes.length === 1 ? 'nota' : 'notas'}` : 'Cómo me siento, observaciones…',
@@ -58,16 +70,16 @@ export function MoreScreen() {
     {
       title: 'Aprender',
       rows: [
-        { section: 'consejos', emoji: 'light-bulb', tone: 'peach', title: 'Consejos', subtitle: 'Técnica, descanso, progreso' },
-        { section: 'preguntas', emoji: 'red-question-mark', tone: 'sky', title: 'Preguntas frecuentes', subtitle: 'Dudas comunes' },
+        { section: 'consejos', icon: Lightbulb, tone: 'peach', title: 'Consejos', subtitle: 'Técnica, descanso, progreso' },
+        { section: 'preguntas', icon: CircleHelp, tone: 'sky', title: 'Preguntas frecuentes', subtitle: 'Dudas comunes' },
       ],
     },
     {
       title: 'App',
       rows: [
-        { section: 'instalar', emoji: 'sparkles', tone: 'lavender', title: 'Instalar la app', subtitle: 'En tu teléfono o computadora' },
-        { section: 'datos', emoji: 'floppy-disk', tone: 'sage', title: 'Mis datos', subtitle: 'Cuenta, respaldo o borrar' },
-        { section: 'acerca', emoji: 'purple-heart', tone: 'rose', title: 'Sobre la app', subtitle: `Versión ${APP_VERSION}` },
+        { section: 'instalar', icon: Smartphone, tone: 'lavender', title: 'Instalar la app', subtitle: 'En tu teléfono o computadora' },
+        { section: 'datos', icon: UserRound, tone: 'sage', title: 'Mis datos', subtitle: 'Cuenta, respaldo o borrar' },
+        { section: 'acerca', icon: Flower2, tone: 'rose', title: 'Sobre la app', subtitle: `Versión ${APP_VERSION}` },
       ],
     },
   ]
@@ -96,7 +108,7 @@ export function MoreScreen() {
               <li key={row.section}>
                 <ListRow
                   href={routeHref({ name: 'more-section', section: row.section })}
-                  emoji={row.emoji}
+                  icon={row.icon}
                   tone={row.tone}
                   title={row.title}
                   subtitle={row.subtitle}

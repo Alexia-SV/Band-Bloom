@@ -20,6 +20,7 @@ import { buildSession, buildWorkout, resumableProgress, type WorkoutProgress, ty
 import { useAppData } from '../state/useAppData'
 import { useWakeLock } from '../state/useWakeLock'
 import type { RoutineId, WorkoutSession } from '../types'
+import { HeartMark, HeartText } from '../components/ui/HeartText'
 
 /**
  * Entrenamiento a medias, para retomarlo si sales de la app (en iPhone pasa seguido).
@@ -205,15 +206,19 @@ function Summary({ session, onSaveNote }: { session: WorkoutSession; onSaveNote:
           <div className="mx-auto mt-5 max-w-sm rounded-card bg-bloom-600 px-4 py-4 text-bloom-50">
             <p className="font-hand text-[28px] leading-none">{streak >= 2 ? `¡${streak} días seguidos!` : '¡Primer día de tu racha!'}</p>
             <p className="mt-1.5 text-sm opacity-90">
-              {challenge.completed
-                ? `Reto de ${challenge.goal} días logrado. Ahora le toca a ${CHALLENGE.next} ♥`
-                : `Reto: ${challenge.days} de ${challenge.goal} días. ${streakCheer(streak)}`}
+              <HeartText
+                text={
+                  challenge.completed
+                    ? `Reto de ${challenge.goal} días logrado. Ahora le toca a ${CHALLENGE.next} ♥`
+                    : `Reto: ${challenge.days} de ${challenge.goal} días. ${streakCheer(streak)}`
+                }
+              />
             </p>
           </div>
         )}
         {counts && account.email && (
           <p className="mt-2 text-sm font-semibold text-sage-700">
-            «Hacer ejercicio» se palomea en Mi Semana ♥
+            «Hacer ejercicio» se palomea en Mi Semana <HeartMark />
             {account.status === 'offline' && ' en cuanto vuelva el internet'}
           </p>
         )}

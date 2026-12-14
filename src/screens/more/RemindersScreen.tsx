@@ -182,7 +182,7 @@ export function RemindersScreen() {
                 type="text"
                 value={reminders.customMessage}
                 maxLength={CUSTOM_MESSAGE_MAX_LENGTH}
-                placeholder="Por ejemplo: 7 minutos para mí ♥"
+                placeholder="Por ejemplo: 7 minutos para mí"
                 onChange={(event) => updateReminders({ customMessage: event.target.value })}
                 className="min-h-12 w-full rounded-xl bg-bloom-50 px-4 text-base ring-1 ring-bloom-200 placeholder:text-ink-400"
               />

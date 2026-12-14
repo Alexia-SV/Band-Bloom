@@ -1,4 +1,4 @@
-import { Plus, Trash } from 'lucide-react'
+import { NotebookPen, Plus, Trash } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Card } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
@@ -61,7 +61,7 @@ export function NotesScreen() {
       </Card>
 
       {data.notes.length === 0 ? (
-        <EmptyState emoji="spiral-notepad" tone="peach" title="Aún no tienes notas">
+        <EmptyState icon={NotebookPen} tone="peach" title="Aún no tienes notas">
           Tus notas se guardan en este dispositivo (y en tu cuenta, si entraste con Mi Semana).
         </EmptyState>
       ) : (

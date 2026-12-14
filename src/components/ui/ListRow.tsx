@@ -1,24 +1,23 @@
-import { ChevronRight } from 'lucide-react'
-import type { EmojiName } from '../../data/emoji'
+import { ChevronRight, type LucideIcon } from 'lucide-react'
 import type { Tone } from '../../types'
 import { IconBubble } from './IconBubble'
 
 interface ListRowProps {
   href: string
-  emoji: EmojiName
+  icon: LucideIcon
   tone: Tone
   title: string
   subtitle?: string
 }
 
 /** Fila de menú de la pantalla "Más" (va dentro de una caja con contorno). */
-export function ListRow({ href, emoji, tone, title, subtitle }: ListRowProps) {
+export function ListRow({ href, icon, tone, title, subtitle }: ListRowProps) {
   return (
     <a
       href={href}
       className="flex min-h-16 items-center gap-3.5 rounded-xl px-2 py-2.5 transition hover:bg-ink-100"
     >
-      <IconBubble emoji={emoji} tone={tone} size="sm" />
+      <IconBubble icon={icon} tone={tone} size="sm" />
       <span className="min-w-0 flex-1">
         <span className="block font-extrabold">{title}</span>
         {subtitle && <span className="block truncate text-sm text-ink-500">{subtitle}</span>}

@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight, Dumbbell, Hourglass, Moon, Sprout, Timer } from 'lucide-react'
 import { useId, useMemo, useState, type ReactNode } from 'react'
 import { ActivityLegend } from '../components/progress/ActivityMarker'
 import { ActivityCalendar } from '../components/progress/ActivityCalendar'
@@ -107,13 +107,13 @@ export function ProgressScreen() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <StatCard
-                    emoji="flexed-biceps"
+                    icon={Dumbbell}
                     tone="lavender"
                     value={`${week.strength + week.short}/${goal}`}
                     label="Rutinas de fuerza"
                   />
                   <StatCard
-                    emoji="seedling"
+                    icon={Sprout}
                     tone="sage"
                     value={String(week.mobility)}
                     label="Sesiones de movilidad"
@@ -173,10 +173,10 @@ export function ProgressScreen() {
                 </Card>
 
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <StatCard emoji="flexed-biceps" tone="lavender" value={String(month.strength)} label="Rutinas de fuerza" />
-                  <StatCard emoji="stopwatch" tone="rose" value={String(month.short)} label="Rutinas cortas" />
-                  <StatCard emoji="seedling" tone="sage" value={String(month.mobility)} label="Movilidad" />
-                  <StatCard emoji="crescent-moon" tone="lavender" value={String(month.restDays)} label="Descansos marcados" />
+                  <StatCard icon={Dumbbell} tone="lavender" value={String(month.strength)} label="Rutinas de fuerza" />
+                  <StatCard icon={Timer} tone="rose" value={String(month.short)} label="Rutinas cortas" />
+                  <StatCard icon={Sprout} tone="sage" value={String(month.mobility)} label="Movilidad" />
+                  <StatCard icon={Moon} tone="lavender" value={String(month.restDays)} label="Descansos marcados" />
                 </div>
               </>
             }
@@ -194,11 +194,11 @@ export function ProgressScreen() {
             left={
               <>
                 <div className="grid grid-cols-2 gap-3">
-                  <StatCard emoji="flexed-biceps" tone="lavender" value={String(total.strength + total.short)} label="Sesiones de fuerza" />
-                  <StatCard emoji="seedling" tone="sage" value={String(total.mobility)} label="Sesiones de movilidad" />
-                  <StatCard emoji="hourglass-not-done" tone="peach" value={`${total.minutes}`} label="Minutos en movimiento" />
+                  <StatCard icon={Dumbbell} tone="lavender" value={String(total.strength + total.short)} label="Sesiones de fuerza" />
+                  <StatCard icon={Sprout} tone="sage" value={String(total.mobility)} label="Sesiones de movilidad" />
+                  <StatCard icon={Hourglass} tone="peach" value={`${total.minutes}`} label="Minutos en movimiento" />
                   <StatCard
-                    emoji="calendar"
+                    icon={CalendarDays}
                     tone="sky"
                     value={
                       firstSession

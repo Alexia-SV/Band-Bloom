@@ -118,7 +118,8 @@ export function buildReminderIcs(settings: ReminderSettings, now: Date, appUrl: 
     days.length === 7
       ? 'FREQ=DAILY'
       : `FREQ=WEEKLY;BYDAY=${WEEK_ORDER.filter((day) => days.includes(day)).map((day) => ICS_DAY[day]).join(',')}`
-  const message = escapeIcsText(reminderText(settings))
+  // En el calendario va texto simple: sin el corazoncito, que ahí se vería como emoji.
+  const message = escapeIcsText(reminderText(settings).replace(/\s*♥/g, ''))
 
   const lines = [
     'BEGIN:VCALENDAR',
@@ -132,7 +133,7 @@ export function buildReminderIcs(settings: ReminderSettings, now: Date, appUrl: 
     `DTSTART:${icsLocalDateTime(start, settings.time)}`,
     'DURATION:PT10M',
     `RRULE:${rule}`,
-    `SUMMARY:${escapeIcsText('Band & Bloom ♥')}`,
+    `SUMMARY:${escapeIcsText('Band & Bloom')}`,
     `DESCRIPTION:${message}\\n${escapeIcsText(appUrl)}`,
     `URL:${appUrl}`,
     'BEGIN:VALARM',

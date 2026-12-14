@@ -1,3 +1,4 @@
+import { Heart } from 'lucide-react'
 import { useId, useMemo, useState, type ReactNode } from 'react'
 import { RoutineCard } from '../components/routines/RoutineCard'
 import { RoutineRow } from '../components/routines/RoutineRow'
@@ -79,7 +80,7 @@ export function RoutinesScreen({ selectedId }: { selectedId?: RoutineId }) {
   const selected: RoutineId = selectedId ?? todayRoutine ?? plannedDays[0]?.routineId ?? 'mobility'
 
   const empty: ReactNode = (
-    <EmptyState emoji="pink-heart" tone="rose" title="Aún no tienes favoritas">
+    <EmptyState icon={Heart} tone="rose" title="Aún no tienes favoritas">
       Toca el corazón de cualquier rutina para tenerla a la mano aquí.
     </EmptyState>
   )

@@ -3,6 +3,7 @@ import { getRoutine } from '../../data/routines'
 import { parseISODate, WEEKDAY_INITIAL, WEEKDAY_NAME } from '../../lib/dates'
 import type { DayStatus } from '../../lib/recommendation'
 import { cn } from '../../lib/tones'
+import { HeartText } from '../ui/HeartText'
 
 function describeDay(day: DayStatus): string {
   const parts = [`${WEEKDAY_NAME[day.weekday]} ${parseISODate(day.date).getDate()}`]
@@ -131,7 +132,7 @@ export function WeekStrip({ week, done, goal }: { week: DayStatus[]; done: numbe
           <i className="size-2.5 rounded-full border-[1.5px] border-sage-600 bg-sage-100" aria-hidden="true" />
           Movilidad
         </span>
-        <span className="ml-auto font-semibold">{encouragement(done, goal)}</span>
+        <span className="ml-auto font-semibold"><HeartText text={encouragement(done, goal)} /></span>
       </div>
     </section>
   )

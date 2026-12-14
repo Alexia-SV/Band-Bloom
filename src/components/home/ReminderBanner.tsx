@@ -5,6 +5,7 @@ import { shouldShowReminder } from '../../lib/reminders'
 import { routeHref } from '../../lib/router'
 import { useAppData } from '../../state/useAppData'
 import { useNow } from '../../state/useNow'
+import { HeartText } from '../ui/HeartText'
 
 /**
  * Recordatorio dentro de la app: aparece si abres la app (o la tienes abierta)
@@ -23,7 +24,7 @@ export function ReminderBanner() {
     <section aria-label="Recordatorio" aria-live="polite" className="rounded-card bg-blush p-4">
       <div className="flex items-start gap-3">
         <BellRing size={22} className="mt-0.5 shrink-0 text-bloom-700" aria-hidden="true" />
-        <p className="flex-1 font-hand text-[22px] leading-tight text-bloom-800">{reminderText(data.reminders)}</p>
+        <p className="flex-1 font-hand text-[22px] leading-tight text-bloom-800"><HeartText text={reminderText(data.reminders)} /></p>
         <button
           type="button"
           onClick={() => dismissReminder(today)}

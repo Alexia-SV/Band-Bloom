@@ -16,6 +16,7 @@ import { cn } from '../lib/tones'
 import type { OnboardingChoices } from '../state/appDataContext'
 import { useAppData } from '../state/useAppData'
 import type { PreferredSession } from '../types'
+import { HeartMark } from '../components/ui/HeartText'
 
 const STEPS = ['welcome', 'days', 'time', 'length', 'beginner', 'done'] as const
 type Step = (typeof STEPS)[number]
@@ -298,7 +299,7 @@ export function OnboardingScreen() {
       content = (
         <>
           <h1 ref={headingRef} tabIndex={-1} className="font-serif text-[26px] leading-tight font-semibold outline-none text-bloom-800">
-            ¡Todo listo! ♥
+            ¡Todo listo! <HeartMark />
           </h1>
           <Card className="mt-5 p-4">
             <ul className="space-y-2 text-sm text-ink-700">

@@ -15,6 +15,7 @@ import { buildDashboard } from '../lib/recommendation'
 import { routeHref } from '../lib/router'
 import { useAppData } from '../state/useAppData'
 import { useNow } from '../state/useNow'
+import { HeartMark } from '../components/ui/HeartText'
 
 /** Encabezado: gatita, "Band & Bloom" y la fecha, como "Mi Semana". */
 function Brand({ date, name }: { date: Date; name: string }) {
@@ -57,7 +58,7 @@ function DesktopGreeting({ date, name, message }: { date: Date; name: string; me
         </h1>
       </div>
       <div className="ml-auto flex max-w-[380px] flex-1 items-start gap-4">
-        <p className="note mt-2 flex-1 -rotate-[1.2deg] px-[18px] pb-2.5 pt-3.5 text-[22px]">{message} ♥</p>
+        <p className="note mt-2 flex-1 -rotate-[1.2deg] px-[18px] pb-2.5 pt-3.5 text-[22px]">{message} <HeartMark /></p>
         <a
           href={routeHref({ name: 'more-section', section: 'datos' })}
           aria-label="Tu cuenta y sincronización"
@@ -90,7 +91,7 @@ export function HomeScreen() {
       <DesktopGreeting date={day} name={name} message={messageForDate(day)} />
 
       {/* Frase del día en papelito pegado (en computadora va en el encabezado) */}
-      <p className="note mx-1.5 !mt-3.5 -rotate-1 px-4 pb-2.5 pt-3.5 text-[21px] lg:hidden">{messageForDate(day)} ♥</p>
+      <p className="note mx-1.5 !mt-3.5 -rotate-1 px-4 pb-2.5 pt-3.5 text-[21px] lg:hidden">{messageForDate(day)} <HeartMark /></p>
 
       {/* Teléfono: una columna. Computadora: lo de hoy a la izquierda; reto, lo que viene y atajos a la derecha. */}
       <div className="space-y-4 lg:!mt-11 lg:grid lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start lg:gap-6 lg:space-y-0">
