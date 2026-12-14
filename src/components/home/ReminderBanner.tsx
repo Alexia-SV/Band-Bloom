@@ -17,13 +17,13 @@ export function ReminderBanner() {
   const today = toISODate(dayOf(now))
 
   const action =
-    'inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white px-3 text-sm font-semibold text-ink-900 ring-1 ring-bloom-200 transition hover:bg-bloom-50'
+    'inline-flex min-h-10 items-center gap-1.5 rounded-full border-[1.5px] border-bloom-600 bg-white px-3 text-sm font-bold text-bloom-600 transition hover:bg-ink-100'
 
   return (
-    <section aria-label="Recordatorio" aria-live="polite" className="rounded-card bg-bloom-100 p-4 ring-1 ring-bloom-200">
+    <section aria-label="Recordatorio" aria-live="polite" className="rounded-card bg-blush p-4">
       <div className="flex items-start gap-3">
         <BellRing size={22} className="mt-0.5 shrink-0 text-bloom-700" aria-hidden="true" />
-        <p className="flex-1 font-semibold text-ink-900">{reminderText(data.reminders)}</p>
+        <p className="flex-1 font-hand text-[22px] leading-tight text-bloom-800">{reminderText(data.reminders)}</p>
         <button
           type="button"
           onClick={() => dismissReminder(today)}

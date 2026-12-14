@@ -1,4 +1,5 @@
 import { ArrowLeft, ArrowRight, BellRing, CalendarPlus, Dumbbell, Info, Sprout, Timer } from 'lucide-react'
+import catSitting from '../assets/cats/gata-calica.svg'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AccountCard } from '../components/account/AccountCard'
 import { Card } from '../components/ui/Card'
@@ -105,8 +106,12 @@ export function OnboardingScreen() {
     case 'welcome':
       content = (
         <div className="text-center">
-          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="mx-auto size-20" />
-          <h1 className="mt-5 text-3xl font-bold tracking-tight">Te damos la bienvenida a Band & Bloom 💜</h1>
+          <img src={catSitting} alt="" className="mx-auto h-[110px] w-[100px]" />
+          <h1 className="mt-4 leading-[0.95] text-bloom-800">
+            <span className="block font-serif text-2xl font-semibold">Te damos la bienvenida a</span>
+            <span className="font-serif text-[38px] font-bold">Band &amp; </span>
+            <span className="font-script text-[48px] font-semibold text-bloom-600">Bloom</span>
+          </h1>
           <p className="mx-auto mt-3 max-w-sm text-ink-700">
             Tu rutina de fuerza en casa con ligas. Cada día te diremos qué toca, cómo hacerlo y cuándo descansar.
           </p>
@@ -141,7 +146,7 @@ export function OnboardingScreen() {
     case 'days':
       content = (
         <>
-          <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold tracking-tight outline-none">
+          <h1 ref={headingRef} tabIndex={-1} className="font-serif text-[26px] leading-tight font-semibold outline-none text-bloom-800">
             ¿Qué días quieres entrenar fuerza?
           </h1>
           <p className="mt-2 text-ink-500">Recomendado: 3 días con un descanso entre ellos. Máximo {MAX_TRAINING_DAYS}.</p>
@@ -186,7 +191,7 @@ export function OnboardingScreen() {
     case 'time':
       content = (
         <>
-          <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold tracking-tight outline-none">
+          <h1 ref={headingRef} tabIndex={-1} className="font-serif text-[26px] leading-tight font-semibold outline-none text-bloom-800">
             ¿A qué hora prefieres entrenar?
           </h1>
           <p className="mt-2 text-ink-500">La usaremos para tu recordatorio. Puedes cambiarla cuando quieras.</p>
@@ -230,7 +235,7 @@ export function OnboardingScreen() {
     case 'length':
       content = (
         <>
-          <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold tracking-tight outline-none">
+          <h1 ref={headingRef} tabIndex={-1} className="font-serif text-[26px] leading-tight font-semibold outline-none text-bloom-800">
             ¿Cuánto tiempo quieres que duren tus sesiones?
           </h1>
           <p className="mt-2 text-ink-500">Siempre puedes elegir otra rutina desde la sección Rutinas.</p>
@@ -260,7 +265,7 @@ export function OnboardingScreen() {
     case 'beginner':
       content = (
         <>
-          <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold tracking-tight outline-none">
+          <h1 ref={headingRef} tabIndex={-1} className="font-serif text-[26px] leading-tight font-semibold outline-none text-bloom-800">
             ¿Empezamos con el plan para principiantes?
           </h1>
           <p className="mt-2 text-ink-500">
@@ -292,8 +297,8 @@ export function OnboardingScreen() {
     case 'done':
       content = (
         <>
-          <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold tracking-tight outline-none">
-            ¡Todo listo! 🌱
+          <h1 ref={headingRef} tabIndex={-1} className="font-serif text-[26px] leading-tight font-semibold outline-none text-bloom-800">
+            ¡Todo listo! ♥
           </h1>
           <Card className="mt-5 p-4">
             <ul className="space-y-2 text-sm text-ink-700">
@@ -349,7 +354,7 @@ export function OnboardingScreen() {
               type="button"
               onClick={back}
               aria-label="Paso anterior"
-              className="inline-flex size-11 items-center justify-center rounded-full bg-white/85 shadow-soft ring-1 ring-ink-200/60 transition hover:bg-white"
+              className="inline-flex size-11 items-center justify-center rounded-full border-[1.5px] border-bloom-600 bg-white text-bloom-600 transition hover:bg-ink-100"
             >
               <ArrowLeft size={20} aria-hidden="true" />
             </button>
@@ -365,7 +370,7 @@ export function OnboardingScreen() {
             <button
               type="button"
               onClick={finish}
-              className="min-h-11 rounded-full px-4 text-sm font-semibold text-ink-700 transition hover:bg-white/70"
+              className="min-h-11 rounded-full px-4 text-sm font-bold text-ink-500 underline underline-offset-4 transition hover:bg-ink-100"
             >
               Saltar
             </button>
@@ -377,7 +382,7 @@ export function OnboardingScreen() {
         {questionNumber > 0 && (
           <div className="mt-3 grid grid-cols-4 gap-1.5" aria-hidden="true">
             {QUESTION_STEPS.map((s, i) => (
-              <span key={s} className={cn('h-1.5 rounded-full', i < questionNumber ? 'bg-bloom-500' : 'bg-bloom-100')} />
+              <span key={s} className={cn('h-1.5 rounded-full', i < questionNumber ? 'bg-bloom-600' : 'bg-ink-100')} />
             ))}
           </div>
         )}
@@ -388,7 +393,7 @@ export function OnboardingScreen() {
           type="button"
           onClick={step === 'done' ? finish : next}
           disabled={!canContinue}
-          className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-bloom-600 px-6 text-base font-semibold text-white shadow-lift transition hover:bg-bloom-700 disabled:bg-ink-200 disabled:text-ink-500 disabled:shadow-none"
+          className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-bloom-600 px-6 text-sm font-extrabold uppercase tracking-[0.08em] text-white transition hover:bg-bloom-800 disabled:bg-ink-100 disabled:text-ink-500"
         >
           {step === 'welcome' ? 'Empezar' : step === 'done' ? 'Ir a Inicio' : 'Siguiente'}
           <ArrowRight size={20} aria-hidden="true" />

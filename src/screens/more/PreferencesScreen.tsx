@@ -35,7 +35,7 @@ export function PreferencesScreen() {
       <ScreenHeader title="Preferencias" backTo={{ name: 'more' }} />
 
       <Card as="section" className="p-5" aria-labelledby="name-title">
-        <h2 id="name-title" className="font-bold">
+        <h2 id="name-title" className="font-serif font-semibold text-lg text-bloom-800">
           ¿Cómo te llamamos?
         </h2>
         <p className="mt-1 text-sm text-ink-500">Opcional. Solo se usa para saludarte en Inicio.</p>
@@ -93,7 +93,7 @@ export function PreferencesScreen() {
         <div className="flex items-start gap-3">
           <IconBubble icon={Sprout} tone="sage" />
           <div className="flex-1">
-            <h2 id="beginner-title" className="font-bold">
+            <h2 id="beginner-title" className="font-serif font-semibold text-lg text-bloom-800">
               Plan para principiantes
             </h2>
             <p className="mt-1 text-sm text-ink-500">
@@ -114,7 +114,7 @@ export function PreferencesScreen() {
       </Card>
 
       <Card as="section" className="p-5" aria-labelledby="restart-title">
-        <h2 id="restart-title" className="font-bold">
+        <h2 id="restart-title" className="font-serif font-semibold text-lg text-bloom-800">
           Configuración inicial
         </h2>
         <p className="mt-1 text-sm text-ink-500">

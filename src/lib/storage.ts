@@ -5,6 +5,7 @@ import {
   DAILY_WEEKLY_PLAN,
   DEFAULT_WEEKLY_PLAN,
   DEFAULT_WEEKLY_STRENGTH_GOAL,
+  PREVIOUS_DAILY_PLAN,
 } from '../data/weeklyPlan'
 import type {
   AppData,
@@ -35,7 +36,7 @@ export function createDefaultAppData(): AppData {
       name: '',
       weeklyStrengthGoal: DEFAULT_WEEKLY_STRENGTH_GOAL,
       plan: { ...DEFAULT_WEEKLY_PLAN },
-      planVersion: 2,
+      planVersion: 3,
       preferredSession: 'full',
       favoriteRoutineIds: [],
       onboardingCompleted: false,
@@ -67,7 +68,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function sanitizeSlot(value: unknown): PlanSlot | null {
   if (!isRecord(value)) return null
-  if (value.type === 'rest' || value.type === 'mobility-optional') return { type: value.type }
+  if (value.type === 'rest' || value.type === 'mobility-optional' || value.type === 'stretch') return { type: value.type }
   if (value.type === 'strength' && typeof value.routineId === 'string' && isStrengthRoutineId(value.routineId)) {
     return { type: 'strength', routineId: value.routineId }
   }
@@ -100,11 +101,22 @@ function sanitizeReminders(value: unknown): ReminderSettings {
 
 /** ¿Es un plan hecho antes de las rutinas D, E y F (solo usa A, B y C)? */
 function isOldPlan(planVersion: unknown, plan: WeeklyPlan): boolean {
-  if (planVersion === 2) return false
+  if (planVersion === 2 || planVersion === 3) return false
   return WEEK_ORDER.every((day) => {
     const slot = plan[day]
     return slot.type !== 'strength' || slot.routineId === 'a' || slot.routineId === 'b' || slot.routineId === 'c'
   })
+}
+
+const samePlan = (a: WeeklyPlan, b: WeeklyPlan) => WEEK_ORDER.every((day) => JSON.stringify(a[day]) === JSON.stringify(b[day]))
+
+/**
+ * ¿Pasa al plan diario nuevo (caminadora + fuerza)? Los planes de solo A, B y C y el plan diario de
+ * noviembre sin cambios, una sola vez. Un plan que la persona armó a mano se respeta.
+ */
+function movesToDailyPlan(planVersion: unknown, plan: WeeklyPlan): boolean {
+  if (planVersion === 3) return false
+  return isOldPlan(planVersion, plan) || samePlan(plan, PREVIOUS_DAILY_PLAN)
 }
 
 function sanitizePreferences(value: unknown, hasHistory: boolean): UserPreferences {
@@ -120,7 +132,7 @@ function sanitizePreferences(value: unknown, hasHistory: boolean): UserPreferenc
 
   // Los planes de antes pasan una sola vez al plan diario. Se hace al leer (aquí y con lo que llega de la
   // nube), así cada dispositivo llega a lo mismo sin pisar lo que el otro tenga guardado.
-  const toDaily = isRecord(value.plan) && isOldPlan(value.planVersion, plan)
+  const toDaily = isRecord(value.plan) && movesToDailyPlan(value.planVersion, plan)
   const goal = value.weeklyStrengthGoal
   const favorites = Array.isArray(value.favoriteRoutineIds)
     ? value.favoriteRoutineIds.filter((id): id is RoutineId => typeof id === 'string' && isRoutineId(id))
@@ -131,7 +143,7 @@ function sanitizePreferences(value: unknown, hasHistory: boolean): UserPreferenc
     name: typeof value.name === 'string' ? value.name.slice(0, 40) : '',
     weeklyStrengthGoal: toDaily ? Math.max(savedGoal, DAILY_WEEKLY_GOAL) : savedGoal,
     plan: toDaily ? { ...DAILY_WEEKLY_PLAN } : plan,
-    planVersion: 2,
+    planVersion: 3,
     preferredSession: value.preferredSession === 'short' ? 'short' : 'full',
     favoriteRoutineIds: [...new Set(favorites)],
     // Datos guardados antes de existir el onboarding: si ya hay historial, no lo volvemos a pedir.

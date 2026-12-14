@@ -5,9 +5,9 @@ import { Card } from '../ui/Card'
 
 const INPUT = 'min-h-12 w-full rounded-xl bg-bloom-50 px-4 text-base ring-1 ring-bloom-200 placeholder:text-ink-400'
 const PRIMARY =
-  'inline-flex min-h-12 items-center gap-2 rounded-full bg-bloom-600 px-5 font-semibold text-white shadow-lift transition hover:bg-bloom-700 disabled:bg-ink-200 disabled:text-ink-500 disabled:shadow-none'
+  'inline-flex min-h-12 items-center gap-2 rounded-full bg-bloom-600 px-5 font-extrabold text-white transition hover:bg-bloom-800 disabled:bg-ink-200 disabled:text-ink-500 disabled:shadow-none'
 const GHOST =
-  'inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 font-semibold text-ink-700 ring-1 ring-ink-200 transition hover:bg-ink-100'
+  'inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-bloom-600 bg-white px-4 font-bold text-bloom-600 transition hover:bg-ink-100'
 
 function formatSyncTime(iso?: string): string {
   if (!iso) return ''
@@ -36,7 +36,7 @@ export function AccountCard() {
   if (account.email) {
     return (
       <Card as="section" className="p-5" aria-labelledby="account-title">
-        <h2 id="account-title" className="font-bold">
+        <h2 id="account-title" className="font-serif font-semibold text-lg text-bloom-800">
           Cuenta de Mi Semana
         </h2>
         <p className="mt-1 text-sm text-ink-500">
@@ -78,7 +78,7 @@ export function AccountCard() {
 
   return (
     <Card as="section" className="p-5" aria-labelledby="account-title">
-      <h2 id="account-title" className="font-bold">
+      <h2 id="account-title" className="font-serif font-semibold text-lg text-bloom-800">
         Conectar con Mi Semana
       </h2>
       <p className="mt-1 text-sm text-ink-500">

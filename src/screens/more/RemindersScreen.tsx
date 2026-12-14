@@ -37,7 +37,7 @@ export function RemindersScreen() {
 
       {/* Lo que hace y lo que no hace la app, dicho claro. */}
       <Card tone="lavender" as="section" className="p-5" aria-labelledby="how-title">
-        <h2 id="how-title" className="flex items-center gap-2 font-bold">
+        <h2 id="how-title" className="font-serif flex items-center gap-2 font-semibold text-lg text-bloom-800">
           <Info size={20} className="text-bloom-700" aria-hidden="true" />
           Cómo funcionan
         </h2>
@@ -69,7 +69,7 @@ export function RemindersScreen() {
       <Card as="section" className="space-y-5 p-5" aria-labelledby="settings-title">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 id="settings-title" className="font-bold">
+            <h2 id="settings-title" className="font-serif font-semibold text-lg text-bloom-800">
               Recordatorio dentro de la app
             </h2>
             <p className="mt-1 text-sm text-ink-500">
@@ -182,7 +182,7 @@ export function RemindersScreen() {
                 type="text"
                 value={reminders.customMessage}
                 maxLength={CUSTOM_MESSAGE_MAX_LENGTH}
-                placeholder="Por ejemplo: 7 minutos para mí 💜"
+                placeholder="Por ejemplo: 7 minutos para mí ♥"
                 onChange={(event) => updateReminders({ customMessage: event.target.value })}
                 className="min-h-12 w-full rounded-xl bg-bloom-50 px-4 text-base ring-1 ring-bloom-200 placeholder:text-ink-400"
               />
@@ -200,7 +200,7 @@ export function RemindersScreen() {
       </Card>
 
       <Card as="section" className="p-5" aria-labelledby="calendar-title">
-        <h2 id="calendar-title" className="flex items-center gap-2 font-bold">
+        <h2 id="calendar-title" className="font-serif flex items-center gap-2 font-semibold text-lg text-bloom-800">
           <CalendarPlus size={20} className="text-bloom-600" aria-hidden="true" />
           Aviso con la app cerrada: tu calendario
         </h2>
@@ -212,7 +212,7 @@ export function RemindersScreen() {
           type="button"
           onClick={addToCalendar}
           disabled={reminders.days.length === 0}
-          className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-full bg-bloom-600 px-5 font-semibold text-white shadow-lift transition hover:bg-bloom-700 disabled:bg-ink-200 disabled:text-ink-500 disabled:shadow-none"
+          className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-full bg-bloom-600 px-5 font-extrabold text-white transition hover:bg-bloom-800 disabled:bg-ink-200 disabled:text-ink-500 disabled:shadow-none"
         >
           <CalendarPlus size={18} aria-hidden="true" />
           Agregar a mi calendario
@@ -235,7 +235,7 @@ export function RemindersScreen() {
       </Card>
 
       <Card as="section" className="p-5" aria-labelledby="shortcuts-title">
-        <h2 id="shortcuts-title" className="flex items-center gap-2 font-bold">
+        <h2 id="shortcuts-title" className="font-serif flex items-center gap-2 font-semibold text-lg text-bloom-800">
           <Smartphone size={20} className="text-bloom-600" aria-hidden="true" />
           Otra opción en iPhone: Atajos
         </h2>

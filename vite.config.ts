@@ -30,8 +30,8 @@ export default defineConfig(({ command, isPreview }) => ({
         start_url: '.',
         scope: '.',
         display: 'standalone',
-        background_color: '#f8f6fd',
-        theme_color: '#ede9fe',
+        background_color: '#fbf4ee',
+        theme_color: '#fbf4ee',
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },

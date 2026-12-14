@@ -30,7 +30,7 @@ export function ConsistencyChart({ weeks, goal }: ConsistencyChartProps) {
 
   return (
     <Card as="section" className="p-5" aria-labelledby="consistency-title">
-      <h2 id="consistency-title" className="font-bold">
+      <h2 id="consistency-title" className="font-serif font-semibold text-lg text-bloom-800">
         Mi constancia
       </h2>
       <p className="text-sm text-ink-500">Sesiones de fuerza por semana · últimas {weeks.length} semanas</p>
@@ -39,7 +39,7 @@ export function ConsistencyChart({ weeks, goal }: ConsistencyChartProps) {
         {/* Línea base y línea de meta: grises, finas y sólidas para no competir con los datos. */}
         <div className="relative" style={{ height: CHART_HEIGHT }}>
           <div className="absolute inset-x-0 bottom-0 h-px bg-ink-200" />
-          <div className="absolute inset-x-0 h-px bg-ink-200" style={{ bottom: goalY }} />
+          <div className="absolute inset-x-0 border-t border-dashed border-ink-300" style={{ bottom: goalY }} />
           <span className="absolute right-0 -translate-y-full pb-0.5 text-[11px] font-medium text-ink-500" style={{ bottom: goalY }}>
             Meta {goal}
           </span>
@@ -57,14 +57,14 @@ export function ConsistencyChart({ weeks, goal }: ConsistencyChartProps) {
                 >
                   <div
                     className={cn(
-                      'w-full max-w-6 rounded-t-[4px] transition-colors',
-                      isCurrent ? 'bg-bloom-600' : 'bg-bloom-400',
-                      active === index && 'bg-bloom-700',
+                      'w-full max-w-5 rounded-t-[7px] rounded-b-[3px] transition-colors',
+                      isCurrent ? 'bg-peach-500' : 'bg-bloom-600',
+                      active === index && 'bg-bloom-800',
                     )}
                     style={{ height }}
                   />
                   {active === index && (
-                    <div className="pointer-events-none absolute bottom-full z-10 mb-1 whitespace-nowrap rounded-xl bg-ink-900 px-2.5 py-1.5 text-xs text-white shadow-soft">
+                    <div className="pointer-events-none absolute bottom-full z-10 mb-1 whitespace-nowrap rounded-xl bg-chalk px-2.5 py-1.5 text-xs text-white">
                       <span className="block text-white/70">Semana del {shortDate(week.weekStart)}</span>
                       <span className="font-semibold">{sessionsLabel(week.count)}</span>
                     </div>

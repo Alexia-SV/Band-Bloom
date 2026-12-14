@@ -31,7 +31,7 @@ export function ExerciseAnimation({ exerciseId, name, tone }: ExerciseAnimationP
   }, [playing])
 
   return (
-    <figure className={cn('overflow-hidden rounded-card ring-1', TONE_STYLES[tone].card)}>
+    <figure className={cn('overflow-hidden rounded-card', TONE_STYLES[tone].card)}>
       <div className="relative">
         <ExerciseFigure
           exerciseId={exerciseId}
@@ -45,12 +45,12 @@ export function ExerciseAnimation({ exerciseId, name, tone }: ExerciseAnimationP
           onClick={() => setPlaying((value) => !value)}
           aria-pressed={playing}
           aria-label={playing ? 'Pausar animación' : 'Reproducir animación'}
-          className="absolute bottom-3 left-3 inline-flex size-11 items-center justify-center rounded-full bg-white/90 text-ink-900 shadow-soft transition hover:bg-white"
+          className="absolute bottom-3 left-3 inline-flex size-11 items-center justify-center rounded-full border-[1.5px] border-bloom-600 bg-white text-bloom-600 transition hover:bg-ink-100"
         >
           {playing ? <Pause size={18} aria-hidden="true" /> : <Play size={18} className="fill-current" aria-hidden="true" />}
         </button>
       </div>
-      <figcaption className="grid grid-cols-2 gap-1 border-t border-ink-900/5 bg-white/60 p-1.5" aria-label="Elegir postura">
+      <figcaption className="grid grid-cols-2 gap-1 border-t border-dashed border-ink-200 bg-white/60 p-1.5" aria-label="Elegir postura">
         {labels.map((label, index) => (
           <button
             key={label}
@@ -62,7 +62,7 @@ export function ExerciseAnimation({ exerciseId, name, tone }: ExerciseAnimationP
             }}
             className={cn(
               'min-h-10 rounded-full px-2 text-sm font-semibold transition-colors',
-              frame === index ? 'bg-white text-ink-900 shadow-soft' : 'text-ink-500 hover:text-ink-700',
+              frame === index ? 'bg-bloom-600 text-bloom-50' : 'text-ink-500 hover:text-ink-900',
             )}
           >
             {index + 1}. {label}

@@ -60,7 +60,7 @@ export function FaqScreen() {
         {FAQ.map((item) => (
           <details
             key={item.question}
-            className="group rounded-card bg-white/85 shadow-soft ring-1 ring-ink-200/60 open:bg-white"
+            className="group box"
           >
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 font-semibold [&::-webkit-details-marker]:hidden">
               {item.question}

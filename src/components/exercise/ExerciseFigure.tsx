@@ -15,20 +15,22 @@ import {
 const COLORS = {
   skin: '#f0c19f',
   skinFar: '#d9a07e',
-  hair: '#3d2f4f',
-  top: '#7563d9', // bloom-600 (top deportivo)
-  leggings: '#463a8f', // bloom-800
-  leggingsFar: '#2e2959', // bloom-900
+  hair: '#2a1a1c',
+  top: '#6e1423', // vino (top deportivo)
+  leggings: '#4a3a38', // ink-700
+  leggingsFar: '#2a1a1c', // ink-900
   shoe: '#ffffff',
-  shoeEdge: '#b9b2cf',
+  shoeEdge: '#cfb9b3',
   band: '#f38aa7', // liga rosa
   bandShine: '#ffd6e2',
-  prop: '#ddd8ea',
-  propDark: '#b9b2cf',
-  mat: '#c8dfc9', // sage-200
-  arrow: '#e96b90', // rose-500
-  floor: '#d9d4e8',
-  shadow: '#2e2959',
+  prop: '#ebdcd6',
+  propDark: '#cfb9b3',
+  mat: '#d3dab4', // olivo claro
+  arrow: '#e8893a', // naranja
+  weight: '#5c4a47',
+  belt: '#4a3a38',
+  floor: '#e6d2cb',
+  shadow: '#4a0b16',
 }
 
 const VIEW_W = 220
@@ -58,6 +60,20 @@ function propExtents(prop: IllustrationProp, j: Joints): Point[] {
       { x: at.x - prop.r - 4, y: at.y - prop.r - 4 },
       { x: at.x + prop.r + 4, y: at.y + prop.r + 4 },
     ]
+  }
+  if (prop.type === 'treadmill') {
+    // Banda más larga que el paso y consola al frente, a la altura del pecho.
+    const feet = [j.near.toe.x, j.far.toe.x, j.near.ankle.x, j.far.ankle.x]
+    return [
+      { x: Math.min(...feet) - 18, y: 0 },
+      { x: Math.max(...feet) + 34, y: j.neck.y - 6 },
+    ]
+  }
+  if (prop.type === 'weights') {
+    return [j.near.hand, j.far.hand].flatMap((h) => [
+      { x: h.x - 10, y: h.y - 10 },
+      { x: h.x + 10, y: h.y + 10 },
+    ])
   }
   return []
 }
@@ -215,7 +231,7 @@ function Body({ j, front }: { j: Joints; front: boolean }) {
 
 /** Silueta clara de una postura (para mostrar desde dónde viene el movimiento). */
 function Ghost({ j }: { j: Joints }) {
-  const color = '#c9bff5'
+  const color = '#d9a0a8'
   const limb = (s: SideJoints) => (
     <polyline
       points={[s.shoulder, s.elbow, s.hand].map((p) => `${p.x},${p.y}`).join(' ')}
@@ -298,6 +314,19 @@ function BackgroundProps({ props, j, bounds }: { props: IllustrationProp[]; j: J
             </g>
           )
         }
+        if (prop.type === 'treadmill') {
+          // La consola queda en el borde derecho del encuadre (calculado con las dos posturas).
+          const postX = bounds.maxX - 6
+          const topY = bounds.minY + 4
+          return (
+            <g key={index}>
+              <rect x={bounds.minX - 4} y={-1} width={postX - bounds.minX + 10} height={9} rx={4.5} fill={COLORS.belt} />
+              <line x1={postX} y1={4} x2={postX - 4} y2={topY + 10} stroke={COLORS.propDark} strokeWidth={6} strokeLinecap="round" />
+              <rect x={postX - 18} y={topY} width={22} height={11} rx={3} fill={COLORS.propDark} />
+              <line x1={postX - 6} y1={topY + 24} x2={postX - 30} y2={topY + 28} stroke={COLORS.propDark} strokeWidth={4} strokeLinecap="round" />
+            </g>
+          )
+        }
         if (prop.type === 'mat') {
           return <rect key={index} x={bounds.minX - 6} y={-3} width={bounds.maxX - bounds.minX + 12} height={6} rx={3} fill={COLORS.mat} />
         }
@@ -355,6 +384,29 @@ function ForegroundProps({ props, j, front }: { props: IllustrationProp[]; j: Jo
               strokeWidth={5}
               strokeLinecap="round"
             />
+          )
+        }
+        if (prop.type === 'weights') {
+          // Mancuerna perpendicular al antebrazo, centrada en la mano.
+          const dumbbell = (s: SideJoints, key: string) => {
+            const dx = s.hand.x - s.elbow.x
+            const dy = s.hand.y - s.elbow.y
+            const len = Math.hypot(dx, dy) || 1
+            const px = (-dy / len) * 9
+            const py = (dx / len) * 9
+            return (
+              <g key={key} stroke={COLORS.weight} strokeLinecap="round">
+                <line x1={s.hand.x - px} y1={s.hand.y - py} x2={s.hand.x + px} y2={s.hand.y + py} strokeWidth={3.5} />
+                <line x1={s.hand.x - px * 1.1} y1={s.hand.y - py * 1.1} x2={s.hand.x - px * 0.7} y2={s.hand.y - py * 0.7} strokeWidth={9} />
+                <line x1={s.hand.x + px * 0.7} y1={s.hand.y + py * 0.7} x2={s.hand.x + px * 1.1} y2={s.hand.y + py * 1.1} strokeWidth={9} />
+              </g>
+            )
+          }
+          return (
+            <g key={index}>
+              {dumbbell(j.far, 'far')}
+              {dumbbell(j.near, 'near')}
+            </g>
           )
         }
         if (prop.type === 'circle') {

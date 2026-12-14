@@ -10,7 +10,7 @@ import { getRoutine, routineTitle } from '../data/routines'
 import { getWarmUp } from '../data/warmups'
 import { partLength, routeHref, type ExercisePart, type Route } from '../lib/router'
 import { parseRest, phasesForItem, type TimerPhase } from '../lib/timer'
-import { cn, TONE_STYLES } from '../lib/tones'
+import { cn, gearTone, TONE_STYLES } from '../lib/tones'
 import type { RoutineId, RoutineItem } from '../types'
 
 type Tab = 'steps' | 'safety' | 'variations'
@@ -73,7 +73,7 @@ function TimerSection({ itemTarget, exerciseTarget, rest }: { itemTarget: string
     )
   }
   return (
-    <p className="rounded-2xl bg-white/70 p-4 text-sm text-ink-700 ring-1 ring-ink-200/60">
+    <p className="rounded-2xl border-[1.5px] border-dashed border-ink-200 p-4 text-sm text-ink-700">
       Este ejercicio va por repeticiones ({itemTarget}): hazlas a tu ritmo, sin prisa.
     </p>
   )
@@ -116,18 +116,18 @@ export function ExerciseDetailScreen({ routineId, part, index }: ExerciseDetailS
     <div className="space-y-5">
       <ScreenHeader title={exercise.name} subtitle={`${routineTitle(routine)} · ${partLabel}`} backTo={{ name: 'routine', id: routineId }} />
 
-      <ul className="flex flex-wrap gap-2 text-sm font-semibold">
+      <ul className="flex flex-wrap gap-2 text-sm font-extrabold">
         <li className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1', toneStyle.bubble, toneStyle.text)}>
           {setsLabel(item, part)}
           {part === 'main' && /^[\d–-]+$/.test(item.target) && ' repeticiones'}
         </li>
         {part === 'main' && exercise.rest && (
-          <li className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1 text-ink-700 ring-1 ring-ink-200/60">
+          <li className="inline-flex items-center gap-1.5 rounded-full bg-ink-100 px-3 py-1 text-ink-700">
             <Timer size={15} aria-hidden="true" /> Descanso {exercise.rest}
           </li>
         )}
-        <li className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1 text-ink-700 ring-1 ring-ink-200/60">
-          <BandIcon size={15} aria-hidden="true" /> {exercise.band === 'Sin liga' ? 'Sin liga' : 'Liga rosa'}
+        <li className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1', gearTone(exercise.gear ?? (exercise.band === 'Sin liga' ? 'Sin liga' : 'Liga rosa')))}>
+          <BandIcon size={15} aria-hidden="true" /> {exercise.gear ?? (exercise.band === 'Sin liga' ? 'Sin liga' : 'Liga rosa')}
         </li>
       </ul>
 
@@ -168,7 +168,7 @@ export function ExerciseDetailScreen({ routineId, part, index }: ExerciseDetailS
         {tab === 'safety' && (
           <div className="space-y-4">
             <Card className="p-5">
-              <h2 className="flex items-center gap-2 font-bold">
+              <h2 className="font-serif flex items-center gap-2 font-semibold text-lg text-bloom-800">
                 <ShieldCheck size={20} className="text-sage-700" aria-hidden="true" /> Cuida tu técnica
               </h2>
               <ul className="mt-3 list-disc space-y-1.5 pl-5 text-ink-700">
@@ -178,7 +178,7 @@ export function ExerciseDetailScreen({ routineId, part, index }: ExerciseDetailS
               </ul>
             </Card>
             <Card className="p-5">
-              <h2 className="flex items-center gap-2 font-bold">
+              <h2 className="font-serif flex items-center gap-2 font-semibold text-lg text-bloom-800">
                 <TriangleAlert size={20} className="text-peach-700" aria-hidden="true" /> Errores comunes
               </h2>
               <ul className="mt-3 list-disc space-y-1.5 pl-5 text-ink-700">
@@ -229,28 +229,28 @@ export function ExerciseDetailScreen({ routineId, part, index }: ExerciseDetailS
           <a
             href={routeHref(toRoute(prev))}
             aria-label={`Anterior: ${nameAt(prev)}`}
-            className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-white/85 shadow-soft ring-1 ring-ink-200/60 transition hover:bg-white"
+            className="inline-flex size-12 shrink-0 items-center justify-center rounded-full border-[1.5px] border-bloom-600 bg-white text-bloom-600 transition hover:bg-ink-100"
           >
             <ChevronLeft size={22} aria-hidden="true" />
           </a>
         ) : (
           <span className="size-12 shrink-0" />
         )}
-        <p className={cn('flex-1 rounded-full px-4 py-3 text-center text-sm font-semibold', toneStyle.bubble, toneStyle.text)}>
+        <p className="cap flex-1 text-center text-bloom-600">
           {part === 'warmup' ? 'Calentamiento' : 'Ejercicio'} {index + 1} de {items.length}
         </p>
         {next ? (
           <a
             href={routeHref(toRoute(next))}
             aria-label={`Siguiente: ${nameAt(next)}`}
-            className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-bloom-600 text-white shadow-lift transition hover:bg-bloom-700"
+            className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-bloom-600 text-white transition hover:bg-bloom-800"
           >
             <ChevronRight size={22} aria-hidden="true" />
           </a>
         ) : (
           <a
             href={routeHref({ name: 'routine', id: routineId })}
-            className="inline-flex min-h-12 shrink-0 items-center rounded-full bg-bloom-600 px-4 text-sm font-semibold text-white shadow-lift transition hover:bg-bloom-700"
+            className="inline-flex min-h-12 shrink-0 items-center rounded-full bg-bloom-600 px-4 text-sm font-extrabold text-white transition hover:bg-bloom-800"
           >
             Ver rutina
           </a>

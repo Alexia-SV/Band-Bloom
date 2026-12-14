@@ -1,9 +1,9 @@
 import type { ReminderMessageId, ReminderSettings } from '../types'
 
 export const REMINDER_MESSAGES: Array<{ id: Exclude<ReminderMessageId, 'custom'>; text: string }> = [
-  { id: 'care', text: 'Es hora de cuidar tu fuerza 💜 ¿Movilidad, rutina corta o descanso?' },
-  { id: 'small-step', text: 'Un ratito para ti 🌱 Aunque sea movilidad de 7 minutos, cuenta.' },
-  { id: 'energy', text: '¿Cómo está tu energía hoy? Elige lo que te haga sentir bien 💜' },
+  { id: 'care', text: 'Es hora de cuidar tu fuerza ♥ ¿Movilidad, rutina corta o descanso?' },
+  { id: 'small-step', text: 'Un ratito para ti. Aunque sea movilidad de 7 minutos, cuenta.' },
+  { id: 'energy', text: '¿Cómo está tu energía hoy? Elige lo que te haga sentir bien ♥' },
 ]
 
 export const CUSTOM_MESSAGE_MAX_LENGTH = 120

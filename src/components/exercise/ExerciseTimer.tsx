@@ -37,8 +37,32 @@ interface ExerciseTimerProps {
   onDone?: () => void
 }
 
-const RING_RADIUS = 64
+const SIZE = 240
+const RING_RADIUS = 100
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS
+const GAP = 6
+
+/** Tramos de recuperación (plano, descanso…) van en olivo; los de esfuerzo, en rosa. */
+const isEasy = (label: string) => /plano|descans|recuper|enfr|suave/i.test(label)
+
+interface Segment {
+  start: number
+  length: number
+  easy: boolean
+}
+
+/** Divide el anillo en un arco por fase, proporcional a su duración. */
+function ringSegments(phases: TimerPhase[]): Segment[] {
+  const total = totalSeconds(phases)
+  const gap = phases.length > 1 ? GAP : 0
+  let offset = 0
+  return phases.map((phase) => {
+    const full = (phase.seconds / total) * RING_LENGTH
+    const segment = { start: offset, length: Math.max(0, full - gap), easy: isEasy(phase.label) }
+    offset += full
+    return segment
+  })
+}
 
 /** Temporizador con las fases exactas del ejercicio: preparar 3 s, contar, avisar con sonido y terminar. */
 export function ExerciseTimer({ title, phases, doneMessage, options, autoStart, onDone }: ExerciseTimerProps) {
@@ -135,26 +159,37 @@ export function ExerciseTimer({ title, phases, doneMessage, options, autoStart, 
     state.status === 'idle' ? 'Iniciar' : state.status === 'done' ? 'Otra vez' : state.status === 'paused' ? 'Reanudar' : 'Pausar'
   const PrimaryIcon = state.status === 'running' || state.status === 'prep' ? Pause : state.status === 'done' ? RotateCcw : Play
 
+  const segments = ringSegments(phases)
+  const total = totalSeconds(phases)
+  const elapsedBefore = phases.slice(0, state.phaseIndex).reduce((sum, p) => sum + p.seconds, 0)
+  const overall =
+    state.status === 'done' ? 1 : state.status === 'idle' || isPrep ? 0 : (elapsedBefore + phase.seconds * Math.min(1, Math.max(0, progress))) / total
+  const filled = overall * RING_LENGTH
+  const angle = overall * 2 * Math.PI - Math.PI / 2
+  const knob = { x: SIZE / 2 + RING_RADIUS * Math.cos(angle), y: SIZE / 2 + RING_RADIUS * Math.sin(angle) }
+  const control =
+    'inline-flex size-[52px] items-center justify-center rounded-full border-[1.5px] border-bloom-600 bg-white text-bloom-600 transition hover:bg-ink-100 disabled:opacity-30'
+
   return (
-    <section aria-label={title} className="rounded-card bg-bloom-900 p-5 text-white shadow-lift">
+    <section aria-label={title} className="box p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="font-bold">{title}</h2>
-          <p className="text-sm text-bloom-200">{formatClock(totalSeconds(phases))} en total</p>
+          <h2 className="cap text-bloom-600">{title}</h2>
+          <p className="text-sm font-semibold text-ink-500">{formatClock(totalSeconds(phases))} en total</p>
         </div>
         <button
           type="button"
           onClick={toggleSound}
           aria-pressed={soundOn}
           aria-label="Sonido del temporizador"
-          className="inline-flex size-11 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/20"
+          className="inline-flex size-11 items-center justify-center rounded-full border-[1.5px] border-ink-200 bg-white text-bloom-600 transition hover:bg-ink-100"
         >
           {soundOn ? <Volume2 size={20} aria-hidden="true" /> : <VolumeX size={20} aria-hidden="true" />}
         </button>
       </div>
 
       {options && options.length > 1 && (
-        <div role="group" aria-label="Duración" className="mt-4 grid auto-cols-fr grid-flow-col gap-1 rounded-full bg-white/10 p-1">
+        <div role="group" aria-label="Duración" className="mt-3 flex justify-center gap-2">
           {options.map((option) => (
             <button
               key={option.label}
@@ -164,8 +199,8 @@ export function ExerciseTimer({ title, phases, doneMessage, options, autoStart, 
               disabled={active && !autoStart}
               onClick={option.onSelect}
               className={cn(
-                'min-h-10 rounded-full text-sm font-semibold transition-colors disabled:opacity-50',
-                option.selected ? 'bg-white text-bloom-900' : 'text-white hover:bg-white/10',
+                'min-h-10 rounded-full border-[1.5px] border-bloom-600 px-4 text-sm font-extrabold transition-colors disabled:opacity-50',
+                option.selected ? 'bg-bloom-600 text-bloom-50' : 'bg-white text-bloom-600 hover:bg-ink-100',
               )}
             >
               {option.label}
@@ -174,32 +209,74 @@ export function ExerciseTimer({ title, phases, doneMessage, options, autoStart, 
         </div>
       )}
 
-      <div className="relative mx-auto mt-5 size-48">
-        <svg viewBox="0 0 160 160" className="size-full -rotate-90" aria-hidden="true">
-          <circle cx="80" cy="80" r={RING_RADIUS} fill="none" stroke="rgb(255 255 255 / 0.12)" strokeWidth="10" />
-          <circle
-            cx="80"
-            cy="80"
-            r={RING_RADIUS}
-            fill="none"
-            stroke={isPrep ? '#c5b9fa' : '#f38aa7'}
-            strokeWidth="10"
-            strokeLinecap="round"
-            strokeDasharray={RING_LENGTH}
-            strokeDashoffset={RING_LENGTH * (1 - Math.min(1, Math.max(0, progress)))}
-          />
+      <div className="relative mx-auto mt-3 size-60">
+        <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="size-full" aria-hidden="true">
+          <g transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}>
+            {segments.map((segment, i) => (
+              <circle
+                key={i}
+                cx={SIZE / 2}
+                cy={SIZE / 2}
+                r={RING_RADIUS}
+                fill="none"
+                stroke={segment.easy ? 'var(--color-sage-100)' : 'var(--color-ink-100)'}
+                strokeWidth="16"
+                strokeDasharray={`${segment.length} ${RING_LENGTH}`}
+                strokeDashoffset={-segment.start}
+              />
+            ))}
+            {filled > 0 && (
+              <circle
+                cx={SIZE / 2}
+                cy={SIZE / 2}
+                r={RING_RADIUS}
+                fill="none"
+                stroke="var(--color-bloom-600)"
+                strokeWidth="16"
+                strokeDasharray={`${filled} ${RING_LENGTH}`}
+              />
+            )}
+          </g>
+          {state.status !== 'idle' && state.status !== 'done' && !isPrep && (
+            <circle cx={knob.x} cy={knob.y} r="10" fill="var(--color-peach-500)" stroke="var(--color-white)" strokeWidth="3" />
+          )}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-          <p role="timer" className="text-5xl font-bold tabular-nums tracking-tight">
+          <span className="cap">{state.status === 'done' ? 'Listo' : isPrep ? 'Prepárate' : 'Quedan'}</span>
+          <p role="timer" className="font-serif text-[56px] font-semibold leading-none text-bloom-800 tabular-nums">
             {state.status === 'done' ? '0:00' : isPrep ? Math.ceil(remainingMs / 1000) : formatClock(remainingMs / 1000)}
           </p>
-          <p className="mt-1 max-w-36 text-sm leading-tight text-bloom-100">
-            {state.status === 'done' ? '¡Listo!' : isPrep ? 'Prepárate' : phase.label}
+          <p className="mt-1 max-w-36 text-sm font-bold leading-tight text-ink-500">
+            {state.status === 'done' ? '¡Lo lograste!' : isPrep ? 'Acomódate' : phase.label}
           </p>
         </div>
       </div>
 
-      <p className="mt-3 min-h-5 text-center text-sm text-bloom-200">
+      {phases.length > 1 && (
+        <ol className="mt-2 flex flex-wrap justify-center gap-1.5" aria-label="Partes">
+          {phases.map((p, i) => {
+            const current = i === state.phaseIndex && state.status !== 'idle' && state.status !== 'done'
+            return (
+              <li
+                key={i}
+                aria-current={current ? 'step' : undefined}
+                className={cn(
+                  'inline-flex h-8 items-center rounded-full px-3 text-xs font-extrabold',
+                  current
+                    ? 'bg-bloom-600 text-bloom-50'
+                    : isEasy(p.label)
+                      ? 'border-[1.5px] border-sage-600 text-sage-700'
+                      : 'border-[1.5px] border-ink-200 text-bloom-600',
+                )}
+              >
+                {p.label} · {formatClock(p.seconds)}
+              </li>
+            )
+          })}
+        </ol>
+      )}
+
+      <p className="mt-3 min-h-5 text-center text-sm font-semibold text-ink-700">
         {state.status === 'done'
           ? doneMessage
           : phases.length > 1
@@ -209,23 +286,26 @@ export function ExerciseTimer({ title, phases, doneMessage, options, autoStart, 
               : ''}
       </p>
 
-      <div className="mt-4 flex items-center justify-center gap-3">
+      <div className="mt-4 flex items-center justify-center gap-5">
         <button
           type="button"
           onClick={() => dispatch({ type: 'reset' })}
           disabled={state.status === 'idle'}
           aria-label="Reiniciar temporizador"
-          className="inline-flex size-12 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/20 disabled:opacity-30"
+          className={control}
         >
           <RotateCcw size={20} aria-hidden="true" />
         </button>
         <button
           type="button"
           onClick={primaryAction}
-          className="inline-flex min-h-14 min-w-36 items-center justify-center gap-2 rounded-full bg-white px-6 text-base font-bold text-bloom-900 transition hover:bg-bloom-50"
+          aria-label={primaryLabel}
+          className="inline-flex size-[74px] flex-col items-center justify-center rounded-full bg-bloom-600 text-bloom-50 shadow-lift transition hover:bg-bloom-800"
         >
-          <PrimaryIcon size={20} className={PrimaryIcon === Play ? 'fill-current' : undefined} aria-hidden="true" />
-          {primaryLabel}
+          <PrimaryIcon size={24} className={PrimaryIcon === Play ? 'fill-current' : undefined} aria-hidden="true" />
+          <span className="text-[10px] font-extrabold uppercase tracking-[0.08em]" aria-hidden="true">
+            {primaryLabel}
+          </span>
         </button>
         <button
           type="button"
@@ -236,7 +316,7 @@ export function ExerciseTimer({ title, phases, doneMessage, options, autoStart, 
           }}
           disabled={state.status === 'idle' || state.status === 'done'}
           aria-label={phases.length > 1 ? 'Saltar a la siguiente parte' : 'Terminar ahora'}
-          className="inline-flex size-12 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/20 disabled:opacity-30"
+          className={control}
         >
           <SkipForward size={20} aria-hidden="true" />
         </button>

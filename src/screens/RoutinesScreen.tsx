@@ -31,16 +31,18 @@ export function RoutinesScreen() {
     return ids
   }, [data.sessions, now])
 
-  // Días de fuerza del plan, en orden de la semana: "Lunes → A", "Miércoles → B"…
-  const plannedDays = WEEK_ORDER.flatMap((day) => {
+  // Días del plan con rutina, en orden de la semana: "Lunes → I", "Martes → G"…, "Domingo → estiramiento".
+  const plannedDays = WEEK_ORDER.flatMap((day): Array<{ day: typeof day; routineId: RoutineId }> => {
     const slot = data.preferences.plan[day]
-    return slot.type === 'strength' ? [{ day, routineId: slot.routineId }] : []
+    if (slot.type === 'strength') return [{ day, routineId: slot.routineId }]
+    if (slot.type === 'stretch') return [{ day, routineId: 'stretch' }]
+    return []
   })
   const favorites = ROUTINES.filter((routine) => data.preferences.favoriteRoutineIds.includes(routine.id))
 
   return (
     <div className="space-y-5">
-      <ScreenHeader title="Rutinas" subtitle="Elige una o deja que Inicio te sugiera la de hoy." />
+      <ScreenHeader title="Rutinas" subtitle="Elige una o deja que Inicio te sugiera la de hoy." cat="sitting" />
 
       <SegmentedTabs label="Ver rutinas" options={VIEWS} value={view} onChange={setView} panelId={panelId} />
 
@@ -55,6 +57,7 @@ export function RoutinesScreen() {
                 doneThisWeek={doneThisWeek.has(routineId)}
               />
             ))}
+            <RoutineCard routine={getRoutine('mobility-full')} eyebrow="Plan B · viajes, fiestas y días difíciles" />
             <RoutineCard routine={getRoutine('mobility')} eyebrow="Opcional · cualquier día" />
             <RoutineCard routine={getRoutine('short')} eyebrow="Para días con poco tiempo" />
           </>

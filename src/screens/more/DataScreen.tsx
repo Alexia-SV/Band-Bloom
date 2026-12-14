@@ -39,7 +39,7 @@ export function DataScreen() {
       <AccountCard />
 
       <Card as="section" className="p-5" aria-labelledby="data-summary-title">
-        <h2 id="data-summary-title" className="font-bold">
+        <h2 id="data-summary-title" className="font-serif font-semibold text-lg text-bloom-800">
           Lo que hay guardado
         </h2>
         <dl className="mt-3 grid grid-cols-3 gap-3 text-center">
@@ -57,7 +57,7 @@ export function DataScreen() {
       </Card>
 
       <Card as="section" className="p-5" aria-labelledby="export-title">
-        <h2 id="export-title" className="font-bold">
+        <h2 id="export-title" className="font-serif font-semibold text-lg text-bloom-800">
           Exportar respaldo
         </h2>
         <p className="mt-1 text-sm text-ink-500">
@@ -66,7 +66,7 @@ export function DataScreen() {
         <button
           type="button"
           onClick={exportJson}
-          className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-full bg-bloom-600 px-5 font-semibold text-white shadow-lift transition hover:bg-bloom-700"
+          className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-full bg-bloom-600 px-5 font-extrabold text-white transition hover:bg-bloom-800"
         >
           <Download size={18} aria-hidden="true" />
           Descargar mis datos
@@ -84,7 +84,7 @@ export function DataScreen() {
       </Card>
 
       <Card tone="rose" as="section" className="p-5" aria-labelledby="reset-title">
-        <h2 id="reset-title" className="flex items-center gap-2 font-bold">
+        <h2 id="reset-title" className="font-serif flex items-center gap-2 font-semibold text-lg text-bloom-800">
           <TriangleAlert size={20} className="text-rose-700" aria-hidden="true" />
           Borrar todos mis datos
         </h2>

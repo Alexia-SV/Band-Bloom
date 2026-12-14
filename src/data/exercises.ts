@@ -1,4 +1,5 @@
 import type { Exercise } from '../types'
+import { HOME_GYM_EXERCISES } from './exercisesHomeGym'
 import { MORE_EXERCISES } from './exercisesMore'
 
 const PINK = 'Liga rosa (Light)'
@@ -245,6 +246,7 @@ export const EXERCISES: Exercise[] = [
   },
 
   ...MORE_EXERCISES,
+  ...HOME_GYM_EXERCISES,
 
   // ——— Movilidad ———
   {

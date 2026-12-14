@@ -5,10 +5,13 @@ export type WeekdayKey = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'
 
 /**
  * Rutinas de entrenamiento: A piernas · B tren superior · C cuerpo completo ·
- * D cardio sin saltos · E glúteos · F core. Todas cuentan para la meta semanal.
+ * D cardio sin saltos · E glúteos · F core · G superior empujar · H superior jalar ·
+ * I caminadora subidas · J caminadora paseo largo · K hotel con mancuernas.
+ * Todas cuentan para la meta semanal.
  */
-export type StrengthRoutineId = 'a' | 'b' | 'c' | 'd' | 'e' | 'f'
-export type RoutineId = StrengthRoutineId | 'short' | 'mobility'
+export type StrengthRoutineId = 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h' | 'i' | 'j' | 'k'
+/** `stretch` = estiramiento de domingo; `mobility-full` = movilidad completa (plan B de días difíciles). */
+export type RoutineId = StrengthRoutineId | 'short' | 'mobility' | 'stretch' | 'mobility-full'
 export type RoutineKind = 'strength' | 'short' | 'mobility'
 
 /** Color de acento de cada tarjeta, alineado con los tokens de diseño. */
@@ -18,6 +21,8 @@ export type Tone = 'peach' | 'lavender' | 'sky' | 'sage' | 'rose'
 export type PlanSlot =
   | { type: 'strength'; routineId: StrengthRoutineId }
   | { type: 'mobility-optional' }
+  /** Estiramiento completo (por ejemplo, el domingo). */
+  | { type: 'stretch' }
   | { type: 'rest' }
 
 export type WeeklyPlan = Record<WeekdayKey, PlanSlot>
@@ -45,6 +50,8 @@ export interface Exercise {
   easier: string
   progression: string
   beginnerFriendly: boolean
+  /** Etiqueta corta del equipo cuando no es una liga: "Mochila o mancuernas", "Caminadora". */
+  gear?: string
 }
 
 export interface RoutineItem {
@@ -73,6 +80,10 @@ export interface Routine {
   focus: RoutineFocus
   tone: Tone
   items: RoutineItem[]
+  /** Sin descansos entre series (caminadora: el calentamiento y el enfriamiento van incluidos). */
+  continuous?: boolean
+  /** Una frase de para qué es la rutina (se muestra en la vista previa). */
+  about?: string
 }
 
 export interface CompletedSet {
@@ -101,8 +112,11 @@ export interface UserPreferences {
   name: string
   weeklyStrengthGoal: number
   plan: WeeklyPlan
-  /** 2 = ya conoce las seis rutinas (A–F). Los planes de antes no la traen y pasan una sola vez al plan diario. */
-  planVersion?: 2
+  /**
+   * 2 = conoce las rutinas A–F. 3 = conoce caminadora, tren superior con mochila y estiramiento (dic 2026).
+   * Los planes de antes que seguían el plan diario pasan una sola vez al plan nuevo.
+   */
+  planVersion?: 2 | 3
   preferredSession: PreferredSession
   favoriteRoutineIds: RoutineId[]
   /** false hasta terminar (o saltar) la configuración inicial. */

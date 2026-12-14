@@ -11,8 +11,22 @@ export interface WarmUp {
  * Calentamiento con movimientos dinámicos (suaves y controlados) antes de cada rutina.
  * Se eligen según los músculos que trabaja cada una. Los estiramientos largos y quietos
  * se recomiendan mejor al terminar, no antes de hacer fuerza.
- * La movilidad diaria no lleva calentamiento: ella misma es un calentamiento.
+ * La movilidad y el estiramiento no llevan calentamiento: ellos mismos lo son.
+ * La caminadora (I, J) tampoco: empieza con su propia caminata para calentar.
  */
+const UPPER_BODY_WARMUP: WarmUp = {
+  durationLabel: '4 min',
+  focus: 'Prepara hombros, brazos y espalda antes de cargar peso.',
+  items: [
+    { exerciseId: 'march-in-place', sets: 1, target: '1 min' },
+    { exerciseId: 'arm-circles', sets: 1, target: '10 adelante + 10 atrás' },
+    { exerciseId: 'shoulder-circles', sets: 1, target: '20 s atrás + 20 s adelante' },
+    { exerciseId: 'torso-twists', sets: 1, target: '10 por lado' },
+    { exerciseId: 'cat-cow', sets: 1, target: '6 respiraciones' },
+    { exerciseId: 'hip-hinge', sets: 1, target: '8' },
+  ],
+}
+
 export const WARMUPS: Partial<Record<RoutineId, WarmUp>> = {
   a: {
     durationLabel: '4 min',
@@ -81,6 +95,9 @@ export const WARMUPS: Partial<Record<RoutineId, WarmUp>> = {
       { exerciseId: 'arm-circles', sets: 1, target: '10 adelante + 10 atrás' },
     ],
   },
+  g: UPPER_BODY_WARMUP,
+  h: UPPER_BODY_WARMUP,
+  k: UPPER_BODY_WARMUP,
   short: {
     durationLabel: '2 min',
     focus: 'Un calentamiento breve para que la rutina corta siga siendo corta.',

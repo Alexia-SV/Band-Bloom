@@ -19,6 +19,10 @@ export type IllustrationProp =
   | { type: 'mat' }
   /** Flecha circular para indicar movimientos en círculo. */
   | { type: 'circle'; at: JointPath; r: number }
+  /** Banda de caminadora bajo los pies y el poste con la consola al frente. */
+  | { type: 'treadmill' }
+  /** Peso en las manos (mancuernas o mochila). */
+  | { type: 'weights' }
 
 export interface Illustration {
   /** Articulación que se mantiene fija entre las dos posturas (por ejemplo, los pies o las manos en la pared). */
@@ -52,6 +56,19 @@ const front = (near: Partial<LimbAngles>, far: Partial<LimbAngles>, extra: Parti
 const QUAD_ARM = { upperArm: 0, forearm: 0 }
 const QUAD_LEG = { thigh: 0, shin: -90, foot: -90 }
 const QUAD_TORSO = 73
+
+/** Caminata en la caminadora: un paso y el contrario, con el torso un poco inclinado en subida. */
+function walk(torso: number, labels: [string, string]): Illustration {
+  // El brazo va al revés que la pierna del mismo lado.
+  const a = { upperArm: -26, forearm: 0, thigh: 24, shin: 4, foot: 96 }
+  const b = { upperArm: 28, forearm: 78, thigh: -18, shin: -34, foot: 62 }
+  return {
+    anchor: 'pelvis',
+    labels,
+    frames: [side(torso, a, b), side(torso, b, a)],
+    props: [{ type: 'treadmill' }],
+  }
+}
 
 export const ILLUSTRATIONS: Record<string, Illustration> = {
   // ——— Fuerza ———
@@ -379,5 +396,114 @@ export const ILLUSTRATIONS: Record<string, Illustration> = {
       side(22, { upperArm: 80, forearm: 84, thigh: 52, shin: -14 }, { upperArm: 76, forearm: 82, thigh: 52, shin: -14 }),
     ],
     props: [],
+  },
+
+  // ——— Con peso (mochila o mancuernas, dic 2026) ———
+  'weighted-overhead-press': {
+    anchor: 'pelvis',
+    labels: ['Peso en los hombros', 'Brazos arriba'],
+    frames: [
+      front({ upperArm: 70, forearm: 170 }, { upperArm: 70, forearm: 170 }),
+      front({ upperArm: 165, forearm: 172 }, { upperArm: 165, forearm: 172 }),
+    ],
+    props: [{ type: 'weights' }],
+  },
+  'weighted-row': {
+    anchor: 'near.ankle',
+    labels: ['Brazos colgando', 'Codos atrás'],
+    frames: [
+      side(50, { upperArm: 4, forearm: 4, thigh: 16, shin: -10 }, { upperArm: 0, forearm: 0, thigh: 16, shin: -10 }),
+      side(50, { upperArm: -62, forearm: 14, thigh: 16, shin: -10 }, { upperArm: -66, forearm: 10, thigh: 16, shin: -10 }),
+    ],
+    props: [{ type: 'weights' }],
+  },
+  'weighted-floor-press': {
+    anchor: 'near.ankle',
+    labels: ['Codos en el piso', 'Brazos al techo'],
+    frames: [
+      side(-90, { upperArm: 90, forearm: 180, thigh: 140, shin: -22, foot: 90 }, { upperArm: 90, forearm: 180, thigh: 140, shin: -22 }, { head: -90 }),
+      side(-90, { upperArm: 178, forearm: 178, thigh: 140, shin: -22, foot: 90 }, { upperArm: 176, forearm: 176, thigh: 140, shin: -22 }, { head: -90 }),
+    ],
+    props: [{ type: 'mat' }, { type: 'weights' }],
+  },
+  'weighted-triceps-extension': {
+    anchor: 'near.ankle',
+    labels: ['Brazos arriba', 'Peso detrás de la cabeza'],
+    frames: [
+      side(0, { upperArm: 176, forearm: 178 }, { upperArm: 172, forearm: 176 }),
+      side(0, { upperArm: 160, forearm: -50 }, { upperArm: 156, forearm: -54 }),
+    ],
+    props: [{ type: 'weights' }],
+  },
+
+  // ——— Caminadora ———
+  'treadmill-warmup': walk(2, ['Paso tranquilo', 'Brazos sueltos']),
+  'treadmill-hill-interval': walk(9, ['Subida: pasos largos', 'Sin agarrarte']),
+  'treadmill-steady': walk(6, ['Ritmo constante', 'Puedes platicar']),
+  'treadmill-cooldown': walk(0, ['Más lento', 'Respira']),
+
+  // ——— Movilidad completa y estiramiento ———
+  'thread-the-needle': {
+    anchor: 'far.hand',
+    labels: ['Brazo al techo', 'Brazo por debajo'],
+    frames: [
+      side(QUAD_TORSO, { upperArm: 176, forearm: 178, ...QUAD_LEG }, { ...QUAD_ARM, ...QUAD_LEG }, { head: 150 }),
+      side(84, { upperArm: 8, forearm: 4, ...QUAD_LEG, thigh: 6 }, { upperArm: 20, forearm: 20, ...QUAD_LEG, thigh: 6 }, { head: 70 }),
+    ],
+    props: [{ type: 'mat' }],
+  },
+  'deep-squat-hold': {
+    anchor: 'near.ankle',
+    labels: ['De pie', 'Abajo, pecho alto'],
+    frames: [
+      side(0, { upperArm: 30, forearm: 140 }, { upperArm: 26, forearm: 136 }),
+      side(24, { upperArm: 40, forearm: 150, thigh: 104, shin: -32 }, { upperArm: 36, forearm: 146, thigh: 104, shin: -32 }),
+    ],
+    props: [],
+  },
+  'lunge-rotation': {
+    anchor: 'near.ankle',
+    labels: ['Zancada, mano al piso', 'Gira y abre el brazo'],
+    frames: [
+      side(58, { upperArm: 6, forearm: 4, thigh: 85, shin: -4 }, { upperArm: 8, forearm: 6, thigh: -20, shin: -100, foot: 40 }),
+      side(30, { upperArm: 176, forearm: 178, thigh: 85, shin: -4 }, { upperArm: 14, forearm: 10, thigh: -20, shin: -100, foot: 40 }, { head: 140 }),
+    ],
+    props: [{ type: 'mat' }],
+  },
+  'childs-pose': {
+    anchor: 'near.knee',
+    labels: ['En cuatro puntos', 'Cadera a los talones'],
+    frames: [
+      side(QUAD_TORSO, { ...QUAD_ARM, ...QUAD_LEG }, { ...QUAD_ARM, ...QUAD_LEG }),
+      side(100, { upperArm: 84, forearm: 86, thigh: 58, shin: -90, foot: -90 }, { upperArm: 84, forearm: 86, thigh: 58, shin: -90, foot: -90 }),
+    ],
+    props: [{ type: 'mat' }],
+  },
+  'hip-flexor-stretch': {
+    anchor: 'near.ankle',
+    labels: ['Una rodilla abajo', 'Cadera al frente, brazo arriba'],
+    frames: [
+      side(0, { upperArm: 40, forearm: 70, thigh: 90, shin: 0 }, { upperArm: 30, forearm: 60, thigh: -12, shin: -100, foot: 40 }),
+      side(-4, { upperArm: 30, forearm: 60, thigh: 74, shin: -14 }, { upperArm: 172, forearm: 176, thigh: -34, shin: -100, foot: 40 }),
+    ],
+    props: [{ type: 'mat' }],
+  },
+  'figure-four-stretch': {
+    anchor: 'pelvis',
+    labels: ['Tobillo sobre la rodilla', 'Jala la pierna al pecho'],
+    frames: [
+      side(-90, { upperArm: 90, forearm: 90, thigh: 158, shin: 80, foot: 150 }, { upperArm: 90, forearm: 90, thigh: 140, shin: -22 }, { head: -90 }),
+      side(-90, { upperArm: 150, forearm: 120, thigh: 172, shin: 100, foot: 175 }, { upperArm: 150, forearm: 120, thigh: 180, shin: 95, foot: 170 }, { head: -90 }),
+    ],
+    props: [{ type: 'mat' }],
+  },
+  'calf-stretch': {
+    anchor: 'near.hand',
+    labels: ['Manos en la pared', 'Talón de atrás abajo'],
+    frames: [
+      side(14, { upperArm: 76, forearm: 80, thigh: 12, shin: -4 }, { upperArm: 72, forearm: 78, thigh: -18, shin: -18 }),
+      side(22, { upperArm: 70, forearm: 74, thigh: 30, shin: -14 }, { upperArm: 66, forearm: 72, thigh: -26, shin: -26, foot: 64 }),
+    ],
+    props: [{ type: 'wall', at: 'near.hand' }],
   },
 }

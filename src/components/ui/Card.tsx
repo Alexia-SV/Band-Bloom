@@ -11,9 +11,10 @@ interface CardProps {
 }
 
 export function Card({ tone = 'white', className, children, as: Tag = 'div', ...rest }: CardProps) {
-  const toneClass = tone === 'white' ? 'bg-white/85 ring-ink-200/60' : TONE_STYLES[tone].card
+  // Blanca: caja con contorno vino, como Mi Semana. Con color: fondo suave sin contorno.
+  const toneClass = tone === 'white' ? 'box' : cn('rounded-card', TONE_STYLES[tone].card)
   return (
-    <Tag className={cn('rounded-card shadow-soft ring-1', toneClass, className)} {...rest}>
+    <Tag className={cn(toneClass, className)} {...rest}>
       {children}
     </Tag>
   )

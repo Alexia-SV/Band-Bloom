@@ -20,7 +20,7 @@ export function ActivityCalendar({ rows, activity, today, label }: ActivityCalen
       <thead>
         <tr>
           {WEEK_ORDER.map((day) => (
-            <th key={day} scope="col" className="pb-1 text-xs font-semibold text-ink-500">
+            <th key={day} scope="col" className="pb-1 text-[10.5px] font-extrabold tracking-[0.1em] text-ink-500">
               <abbr title={WEEKDAY_NAME[day]} className="no-underline">
                 {WEEKDAY_INITIAL[day]}
               </abbr>
@@ -48,8 +48,8 @@ export function ActivityCalendar({ rows, activity, today, label }: ActivityCalen
                     <span
                       aria-hidden="true"
                       className={cn(
-                        'flex size-7 items-center justify-center rounded-full text-sm font-semibold',
-                        isToday ? 'bg-bloom-800 text-white' : isFuture ? 'text-ink-400' : 'text-ink-700',
+                        'flex size-7 items-center justify-center rounded-full font-serif text-sm font-semibold tabular-nums',
+                        isToday ? 'border-2 border-peach-500 text-bloom-800' : isFuture ? 'text-ink-400' : 'text-bloom-800',
                       )}
                     >
                       {date.getDate()}

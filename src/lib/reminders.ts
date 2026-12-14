@@ -132,7 +132,7 @@ export function buildReminderIcs(settings: ReminderSettings, now: Date, appUrl: 
     `DTSTART:${icsLocalDateTime(start, settings.time)}`,
     'DURATION:PT10M',
     `RRULE:${rule}`,
-    `SUMMARY:${escapeIcsText('Band & Bloom 💜')}`,
+    `SUMMARY:${escapeIcsText('Band & Bloom ♥')}`,
     `DESCRIPTION:${message}\\n${escapeIcsText(appUrl)}`,
     `URL:${appUrl}`,
     'BEGIN:VALARM',

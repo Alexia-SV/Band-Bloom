@@ -31,7 +31,7 @@ export function SegmentedTabs<T extends string>({ label, options, value, onChang
   }
 
   return (
-    <div role="tablist" aria-label={label} className="grid auto-cols-fr grid-flow-col gap-1 rounded-full bg-white/70 p-1 ring-1 ring-ink-200/60">
+    <div role="tablist" aria-label={label} className="grid auto-cols-fr grid-flow-col gap-2">
       {options.map((option, index) => {
         const selected = option.value === value
         return (
@@ -49,8 +49,8 @@ export function SegmentedTabs<T extends string>({ label, options, value, onChang
             onClick={() => onChange(option.value)}
             onKeyDown={(event) => onKeyDown(event, index)}
             className={cn(
-              'min-h-10 rounded-full px-3 text-sm font-semibold transition-colors',
-              selected ? 'bg-bloom-600 text-white shadow-soft' : 'text-ink-700 hover:bg-bloom-50',
+              'min-h-10 rounded-full border-[1.5px] px-2 text-xs font-extrabold uppercase tracking-[0.08em] transition-colors',
+              selected ? 'border-bloom-600 bg-bloom-600 text-bloom-50' : 'border-bloom-600 bg-white text-bloom-600 hover:bg-ink-100',
             )}
           >
             {option.label}

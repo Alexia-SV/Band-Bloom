@@ -9,10 +9,11 @@ import { useAppData } from '../../state/useAppData'
 import type { PlanSlot, StrengthRoutineId, WeekdayKey, WeeklyPlan } from '../../types'
 
 /** Valor del <select> para cada tipo de día. */
-type SlotValue = StrengthRoutineId | 'mobility-optional' | 'rest'
+type SlotValue = StrengthRoutineId | 'mobility-optional' | 'stretch' | 'rest'
 
 const OPTIONS: Array<{ value: SlotValue; label: string }> = [
   ...[...STRENGTH_ROTATION].sort().map((id) => ({ value: id, label: routineTitle(getRoutine(id)) })),
+  { value: 'stretch', label: 'Estiramiento (12 min)' },
   { value: 'mobility-optional', label: 'Movilidad opcional' },
   { value: 'rest', label: 'Descanso' },
 ]
@@ -44,7 +45,7 @@ function slotToValue(slot: PlanSlot): SlotValue {
 
 function valueToSlot(value: SlotValue): PlanSlot {
   if (isStrengthRoutineId(value)) return { type: 'strength', routineId: value }
-  return { type: value as 'mobility-optional' | 'rest' }
+  return { type: value as 'mobility-optional' | 'stretch' | 'rest' }
 }
 
 const MIN_GOAL = 1
@@ -74,25 +75,26 @@ export function ScheduleScreen() {
 
       {!isDailyPlan(plan) && (
         <Card tone="lavender" as="section" className="p-5" aria-labelledby="daily-title">
-          <h2 id="daily-title" className="flex items-center gap-2 font-bold">
-            <CalendarHeart size={20} aria-hidden="true" /> ¿Entrenas todos los días?
+          <h2 id="daily-title" className="font-serif flex items-center gap-2 font-semibold text-lg text-bloom-800">
+            <CalendarHeart size={20} aria-hidden="true" /> Plan caminadora + fuerza
           </h2>
           <p className="mt-1 text-sm text-ink-700">
-            Plan diario: piernas, tren superior, cardio, cuerpo completo, core y glúteos, y movilidad el domingo. Nunca
-            repite el mismo grupo dos días seguidos, así tus músculos descansan aunque tú no pares.
+            Un día caminadora y al siguiente fuerza: lunes subidas, martes tren superior (empujar), miércoles paseo
+            largo, jueves glúteos, viernes subidas, sábado tren superior (espalda y brazos) y domingo estiramiento. Más
+            tren superior que piernas, porque la caminadora ya trabaja las piernas.
           </p>
           <button
             type="button"
             onClick={useDailyPlan}
             className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-bloom-600 px-5 text-sm font-bold text-white transition hover:bg-bloom-700"
           >
-            Usar el plan diario
+            Usar este plan
           </button>
         </Card>
       )}
 
       <Card as="section" className="p-5" aria-labelledby="plan-title">
-        <h2 id="plan-title" className="font-bold">
+        <h2 id="plan-title" className="font-serif font-semibold text-lg text-bloom-800">
           Mi semana
         </h2>
         <ul className="mt-3 divide-y divide-ink-100">
@@ -135,7 +137,7 @@ export function ScheduleScreen() {
       )}
 
       <Card as="section" className="p-5" aria-labelledby="goal-title">
-        <h2 id="goal-title" className="font-bold">
+        <h2 id="goal-title" className="font-serif font-semibold text-lg text-bloom-800">
           Meta semanal de entrenamiento
         </h2>
         <p className="mt-1 text-sm text-ink-500">

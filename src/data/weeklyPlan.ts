@@ -14,10 +14,10 @@ export const DEFAULT_WEEKLY_PLAN: WeeklyPlan = {
 export const DEFAULT_WEEKLY_STRENGTH_GOAL = 3
 
 /**
- * Plan para entrenar diario sin repetir el mismo grupo dos días seguidos:
- * piernas → tren superior → cardio → cuerpo completo → core → glúteos → movilidad.
+ * Plan diario de nov 2026 (piernas → tren superior → cardio → cuerpo completo → core → glúteos → movilidad).
+ * Ya no se ofrece; se guarda para reconocerlo y pasarlo al plan nuevo.
  */
-export const DAILY_WEEKLY_PLAN: WeeklyPlan = {
+export const PREVIOUS_DAILY_PLAN: WeeklyPlan = {
   mon: { type: 'strength', routineId: 'a' },
   tue: { type: 'strength', routineId: 'b' },
   wed: { type: 'strength', routineId: 'd' },
@@ -25,6 +25,21 @@ export const DAILY_WEEKLY_PLAN: WeeklyPlan = {
   fri: { type: 'strength', routineId: 'f' },
   sat: { type: 'strength', routineId: 'e' },
   sun: { type: 'mobility-optional' },
+}
+
+/**
+ * Plan diario (dic 2026): un día caminadora y al siguiente fuerza, con más tren superior que piernas
+ * (la caminadora ya trabaja piernas y glúteos). El jueves queda glúteos para no perder fuerza de pierna,
+ * y el domingo es de estiramiento.
+ */
+export const DAILY_WEEKLY_PLAN: WeeklyPlan = {
+  mon: { type: 'strength', routineId: 'i' },
+  tue: { type: 'strength', routineId: 'g' },
+  wed: { type: 'strength', routineId: 'j' },
+  thu: { type: 'strength', routineId: 'e' },
+  fri: { type: 'strength', routineId: 'i' },
+  sat: { type: 'strength', routineId: 'h' },
+  sun: { type: 'stretch' },
 }
 
 export const DAILY_WEEKLY_GOAL = 6

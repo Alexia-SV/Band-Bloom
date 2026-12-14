@@ -32,7 +32,7 @@ export function NotesScreen() {
 
       <Card as="section" className="p-5" aria-labelledby="new-note-title">
         <form onSubmit={onSubmit}>
-          <h2 id="new-note-title" className="font-bold">
+          <h2 id="new-note-title" className="font-serif font-semibold text-lg text-bloom-800">
             <label htmlFor="new-note">Nueva nota</label>
           </h2>
           <textarea
@@ -51,7 +51,7 @@ export function NotesScreen() {
             <button
               type="submit"
               disabled={!draft.trim()}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-bloom-600 px-5 font-semibold text-white shadow-lift transition hover:bg-bloom-700 disabled:bg-ink-200 disabled:text-ink-500 disabled:shadow-none"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-bloom-600 px-5 font-extrabold text-white transition hover:bg-bloom-800 disabled:bg-ink-200 disabled:text-ink-500 disabled:shadow-none"
             >
               <Plus size={18} aria-hidden="true" />
               Guardar nota
@@ -66,7 +66,7 @@ export function NotesScreen() {
         </EmptyState>
       ) : (
         <section aria-labelledby="notes-title" className="space-y-3">
-          <h2 id="notes-title" className="font-bold">
+          <h2 id="notes-title" className="font-serif font-semibold text-lg text-bloom-800">
             Mis notas
           </h2>
           <ul className="space-y-3">

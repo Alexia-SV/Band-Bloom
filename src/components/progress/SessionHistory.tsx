@@ -20,7 +20,7 @@ interface SessionHistoryProps {
 export function SessionHistory({ sessions, emptyText }: SessionHistoryProps) {
   return (
     <section aria-labelledby="history-title" className="space-y-3">
-      <h2 id="history-title" className="font-bold">
+      <h2 id="history-title" className="font-serif font-semibold text-lg text-bloom-800">
         Historial
       </h2>
       {sessions.length === 0 ? (
@@ -38,7 +38,7 @@ export function SessionHistory({ sessions, emptyText }: SessionHistoryProps) {
                   <ActivityMarker kind={completed ? sessionKind(session) : null} />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                      <p className="font-semibold">{routineTitle(getRoutine(session.routineId))}</p>
+                      <p className="font-extrabold">{routineTitle(getRoutine(session.routineId))}</p>
                       <p className="text-sm text-ink-500">{formatDay(session.date)}</p>
                     </div>
                     <p className="mt-0.5 text-sm text-ink-700">
@@ -47,7 +47,7 @@ export function SessionHistory({ sessions, emptyText }: SessionHistoryProps) {
                       {session.completedSets.length > 0 &&
                         ` · ${session.completedSets.length} ${session.completedSets.length === 1 ? 'serie' : 'series'}`}
                     </p>
-                    {session.note && <p className="mt-2 rounded-xl bg-cream px-3 py-2 text-sm italic text-ink-700">“{session.note}”</p>}
+                    {session.note && <p className="mt-2 font-hand text-xl leading-tight text-bloom-600">“{session.note}”</p>}
                   </div>
                 </Card>
               </li>

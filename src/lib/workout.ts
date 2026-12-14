@@ -38,8 +38,8 @@ const DEFAULT_REST = { min: 60, max: 60 }
 
 /**
  * Recorrido completo de una rutina: el calentamiento seguido (sin descansos) y luego cada serie
- * de cada ejercicio con su descanso después, menos al final. La movilidad no lleva descansos:
- * es suave y continua.
+ * de cada ejercicio con su descanso después, menos al final. La movilidad y la caminadora no llevan
+ * descansos: son continuas.
  */
 export function buildWorkout(routineId: RoutineId): WorkoutStep[] {
   const routine = getRoutine(routineId)
@@ -60,7 +60,7 @@ export function buildWorkout(routineId: RoutineId): WorkoutStep[] {
     })
   })
 
-  const withRest = routine.kind !== 'mobility'
+  const withRest = routine.kind !== 'mobility' && !routine.continuous
   routine.items.forEach((item, index) => {
     const exercise = getExercise(item.exerciseId)
     const rest = (exercise?.rest && parseRest(exercise.rest)) || DEFAULT_REST

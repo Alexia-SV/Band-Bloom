@@ -16,9 +16,9 @@ export function StatCard({ emoji, tone, value, label }: StatCardProps) {
     <Card className="p-4">
       <p className="flex items-center gap-3">
         <IconBubble emoji={emoji} tone={tone} size="sm" />
-        <span className="text-2xl font-bold leading-tight tracking-tight">{value}</span>
+        <span className="font-serif text-[28px] font-semibold leading-tight text-bloom-600 tabular-nums">{value}</span>
       </p>
-      <p className="mt-2 text-sm leading-snug text-ink-500">{label}</p>
+      <p className="mt-1.5 text-sm font-bold leading-snug text-ink-500">{label}</p>
     </Card>
   )
 }

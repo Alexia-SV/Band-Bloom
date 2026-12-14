@@ -14,14 +14,14 @@ export function FavoriteButton({ routineId, className }: { routineId: RoutineId;
       aria-pressed={isFavorite}
       aria-label={`Favorita: ${routineTitle(getRoutine(routineId))}`}
       className={cn(
-        'inline-flex size-11 items-center justify-center rounded-full bg-white/85 shadow-soft ring-1 ring-ink-200/60 transition hover:bg-white',
+        'inline-flex size-11 items-center justify-center rounded-full border-[1.5px] border-bloom-600 bg-white transition hover:bg-ink-100',
         className,
       )}
     >
       <Heart
         size={20}
         aria-hidden="true"
-        className={isFavorite ? 'fill-rose-500 text-rose-500' : 'text-ink-400'}
+        className={isFavorite ? 'fill-bloom-600 text-bloom-600' : 'text-bloom-600'}
       />
     </button>
   )

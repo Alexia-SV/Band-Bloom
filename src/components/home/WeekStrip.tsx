@@ -1,4 +1,4 @@
-import { Check, Leaf, Moon } from 'lucide-react'
+import { Check, Moon } from 'lucide-react'
 import { getRoutine } from '../../data/routines'
 import { parseISODate, WEEKDAY_INITIAL, WEEKDAY_NAME } from '../../lib/dates'
 import type { DayStatus } from '../../lib/recommendation'
@@ -7,7 +7,8 @@ import { cn } from '../../lib/tones'
 function describeDay(day: DayStatus): string {
   const parts = [`${WEEKDAY_NAME[day.weekday]} ${parseISODate(day.date).getDate()}`]
   if (day.isToday) parts.push('hoy')
-  if (day.slot.type === 'strength') parts.push(`rutina ${getRoutine(day.slot.routineId).letter} planeada`)
+  if (day.special) parts.push(day.special.label.toLowerCase())
+  if (day.routineId) parts.push(`${getRoutine(day.routineId).name.toLowerCase()} planeada`)
   else if (day.slot.type === 'mobility-optional') parts.push('movilidad opcional')
   else parts.push('descanso')
   if (day.strengthDone) parts.push('entrenamiento completado')
@@ -16,50 +17,104 @@ function describeDay(day: DayStatus): string {
   return parts.join(', ')
 }
 
+/** Movilidad completa y estiramiento: días ligeros, en olivo. */
+const LIGHT_LABEL: Partial<Record<string, string>> = { mobility: 'Mov', 'mobility-full': 'Mov', stretch: 'Est' }
+
 function DayMarker({ day }: { day: DayStatus }) {
-  if (day.strengthDone) {
+  const base = 'flex size-[30px] items-center justify-center rounded-full text-xs font-extrabold'
+  if (day.strengthDone || day.mobilityDone) {
     return (
-      <span className="flex size-5 items-center justify-center rounded-full bg-sage-500 text-white">
-        <Check size={12} strokeWidth={3} />
+      <span className={cn(base, day.strengthDone ? 'bg-bloom-600 text-bloom-50' : 'bg-sage-600 text-sage-50')}>
+        <Check size={15} strokeWidth={3} />
       </span>
     )
   }
-  if (day.mobilityDone) return <Leaf size={16} className={day.isToday ? 'text-sage-200' : 'text-sage-600'} />
-  if (day.restMarked) return <Moon size={15} className={day.isToday ? 'text-bloom-200' : 'text-bloom-500'} />
-  if (day.slot.type === 'strength') {
+  if (day.restMarked) {
     return (
-      <span className={cn('text-[11px] font-bold', day.isToday ? 'text-bloom-100' : 'text-bloom-500')}>
-        {getRoutine(day.slot.routineId).letter}
+      <span className={cn(base, 'bg-ink-100 text-bloom-600')}>
+        <Moon size={14} />
       </span>
     )
   }
-  return <span className={cn('size-1.5 rounded-full', day.isToday ? 'bg-bloom-200' : 'bg-ink-200')} />
+  const light = day.routineId ? LIGHT_LABEL[day.routineId] : undefined
+  const letter = day.routineId && !light ? getRoutine(day.routineId).letter : undefined
+  const trip = day.special !== null
+  if (day.isToday) {
+    return <span className={cn(base, 'bg-peach-500 text-ink-900', light && 'text-[9.5px]')}>{light ?? letter ?? '·'}</span>
+  }
+  if (light) {
+    return (
+      <span className={cn(base, 'border-[1.5px] bg-sage-100 text-[9.5px] text-sage-700', trip ? 'border-dashed border-sage-600' : 'border-sage-100')}>
+        {light}
+      </span>
+    )
+  }
+  if (letter) {
+    return (
+      <span className={cn(base, trip ? 'border-[1.5px] border-dashed border-peach-500 bg-white text-peach-700' : 'bg-ink-100 text-bloom-600')}>
+        {letter}
+      </span>
+    )
+  }
+  return <span className={cn(base, 'text-ink-300')}>·</span>
 }
 
-export function WeekStrip({ week }: { week: DayStatus[] }) {
+function encouragement(done: number, goal: number): string {
+  if (done === 0) return 'Tu semana empieza cuando tú decidas.'
+  if (done >= goal) return '¡Meta de la semana cumplida! ♥'
+  return 'Vas muy bien, sin prisa.'
+}
+
+/** Esta semana: un círculo por día con la rutina que toca y lo que ya hiciste. */
+export function WeekStrip({ week, done, goal }: { week: DayStatus[]; done: number; goal: number }) {
+  const hasTrip = week.some((day) => day.special?.label.startsWith('Viaje'))
   return (
-    <ol aria-label="Tu semana" className="grid grid-cols-7 gap-1.5">
-      {week.map((day) => (
-        <li
-          key={day.date}
-          aria-label={describeDay(day)}
-          aria-current={day.isToday ? 'date' : undefined}
-          className={cn(
-            'flex flex-col items-center gap-1 rounded-2xl py-2 ring-1 transition-colors',
-            day.isToday ? 'bg-bloom-800 text-white ring-bloom-800 shadow-lift' : 'bg-white/80 text-ink-700 ring-ink-200/60',
-          )}
-        >
-          <span aria-hidden="true" className={cn('text-[11px] font-semibold', day.isToday ? 'text-bloom-200' : 'text-ink-400')}>
-            {WEEKDAY_INITIAL[day.weekday]}
+    <section className="box px-3.5 pb-3 pt-3.5" aria-labelledby="week-title">
+      <div className="mb-3 flex items-center gap-2">
+        <h2 id="week-title" className="font-serif text-[19px] font-semibold text-bloom-800">
+          Esta semana
+        </h2>
+        <span className="ml-auto rounded-full bg-blush px-2.5 py-0.5 text-xs font-extrabold text-bloom-600 tabular-nums">
+          {done} de {goal}
+        </span>
+      </div>
+      <ol aria-label="Tu semana" className="grid grid-cols-7 gap-1.5">
+        {week.map((day) => (
+          <li
+            key={day.date}
+            aria-label={describeDay(day)}
+            aria-current={day.isToday ? 'date' : undefined}
+            className="grid justify-items-center gap-1 text-center"
+          >
+            <span aria-hidden="true" className="text-[10.5px] font-extrabold tracking-[0.1em] text-ink-500">
+              {WEEKDAY_INITIAL[day.weekday]}
+            </span>
+            <span aria-hidden="true" className="font-serif text-[15px] font-semibold text-bloom-800 tabular-nums">
+              {parseISODate(day.date).getDate()}
+            </span>
+            <span aria-hidden="true">
+              <DayMarker day={day} />
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-3 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 border-t border-dashed border-ink-200 pt-2.5 text-xs font-bold text-ink-500">
+        <span className="inline-flex items-center gap-1.5">
+          <i className="size-2.5 rounded-full bg-peach-500" aria-hidden="true" />
+          Hoy
+        </span>
+        {hasTrip && (
+          <span className="inline-flex items-center gap-1.5">
+            <i className="size-2.5 rounded-full border-[1.5px] border-dashed border-peach-700" aria-hidden="true" />
+            Viaje
           </span>
-          <span aria-hidden="true" className="text-base font-bold leading-none">
-            {parseISODate(day.date).getDate()}
-          </span>
-          <span aria-hidden="true" className="flex h-5 items-center justify-center">
-            <DayMarker day={day} />
-          </span>
-        </li>
-      ))}
-    </ol>
+        )}
+        <span className="inline-flex items-center gap-1.5">
+          <i className="size-2.5 rounded-full border-[1.5px] border-sage-600 bg-sage-100" aria-hidden="true" />
+          Movilidad
+        </span>
+        <span className="ml-auto font-semibold">{encouragement(done, goal)}</span>
+      </div>
+    </section>
   )
 }

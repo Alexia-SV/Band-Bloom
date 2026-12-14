@@ -80,18 +80,18 @@ export function MoreScreen() {
           <a
             href={routeHref({ name: 'more-section', section: 'preferencias' })}
             aria-label="Preferencias"
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-white/85 shadow-soft ring-1 ring-ink-200/60 transition hover:bg-white"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-bloom-600 bg-white text-bloom-600 transition hover:bg-ink-100"
           >
             <Settings size={20} aria-hidden="true" />
           </a>
         }
       />
       {groups.map((group) => (
-        <section key={group.title} aria-labelledby={`more-${group.title}`} className="space-y-3">
-          <h2 id={`more-${group.title}`} className="text-sm font-semibold uppercase tracking-wide text-ink-500">
+        <section key={group.title} aria-labelledby={`more-${group.title}`} className="space-y-2">
+          <h2 id={`more-${group.title}`} className="cap">
             {group.title}
           </h2>
-          <ul className="space-y-3">
+          <ul className="box divide-y divide-dashed divide-ink-200 px-2 py-1">
             {group.rows.map((row) => (
               <li key={row.section}>
                 <ListRow

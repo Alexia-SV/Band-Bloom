@@ -3,10 +3,10 @@ import type { ReactNode } from 'react'
 import { cn } from '../../lib/tones'
 
 const PRIMARY =
-  'inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-bloom-600 px-6 text-base font-semibold text-white shadow-lift transition hover:bg-bloom-700 active:scale-[0.98]'
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-bloom-600 px-6 text-sm font-extrabold uppercase tracking-[0.08em] text-bloom-50 transition hover:bg-bloom-800 active:scale-[0.98]'
 
 const SECONDARY =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold text-ink-700 transition hover:bg-white/70 active:scale-[0.98]'
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-[1.5px] border-bloom-600 bg-white px-4 text-sm font-bold text-bloom-600 transition hover:bg-ink-100 active:scale-[0.98]'
 
 interface LinkButtonProps {
   href: string

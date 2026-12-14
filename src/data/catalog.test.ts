@@ -34,9 +34,19 @@ describe('catálogo de ejercicios', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  it('la movilidad diaria no lleva calentamiento; las demás rutinas sí', () => {
-    expect(WARMUPS.mobility).toBeUndefined()
-    for (const id of [...STRENGTH_ROTATION, 'short'] as const) expect(WARMUPS[id]?.items.length).toBeGreaterThan(0)
+  it('movilidad, estiramiento y caminadora no llevan calentamiento; las demás rutinas sí', () => {
+    for (const routine of ROUTINES) {
+      if (routine.kind === 'mobility' || routine.continuous) expect(WARMUPS[routine.id], routine.id).toBeUndefined()
+      else expect(WARMUPS[routine.id]?.items.length, routine.id).toBeGreaterThan(0)
+    }
+    expect(STRENGTH_ROTATION.length).toBe(11)
+  })
+
+  it('cada rutina de caminadora empieza calentando y termina enfriando', () => {
+    for (const routine of ROUTINES.filter((r) => r.continuous)) {
+      expect(routine.items[0].exerciseId, routine.id).toBe('treadmill-warmup')
+      expect(routine.items.some((item) => item.exerciseId === 'treadmill-cooldown'), routine.id).toBe(true)
+    }
   })
 
   it('una rutina no repite ejercicio (la lista usa el ID como llave)', () => {

@@ -55,7 +55,7 @@ export function TipsScreen() {
       <ScreenHeader title="Consejos" subtitle="Lo básico para entrenar bien y sin lastimarte." backTo={{ name: 'more' }} />
       {TIPS.map((tip) => (
         <Card key={tip.title} as="section" className="p-5" aria-labelledby={`tip-${tip.title}`}>
-          <h2 id={`tip-${tip.title}`} className="flex items-center gap-3 text-lg font-bold">
+          <h2 id={`tip-${tip.title}`} className="font-serif flex items-center gap-3 text-xl font-semibold text-bloom-800">
             <IconBubble icon={tip.icon} tone={tip.tone} size="sm" />
             {tip.title}
           </h2>

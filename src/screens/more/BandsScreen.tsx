@@ -25,7 +25,7 @@ export function BandsScreen() {
               <div className="flex items-center gap-4">
                 <BandLoop color={band.color} />
                 <div>
-                  <h2 className="text-lg font-bold">{band.name}</h2>
+                  <h2 className="font-serif text-xl font-semibold text-bloom-800">{band.name}</h2>
                   <p className="inline-flex items-center gap-1.5 rounded-full bg-ink-100 px-2.5 py-0.5 text-sm font-semibold text-ink-700">
                     <span className="size-2.5 rounded-full" style={{ backgroundColor: band.color }} aria-hidden="true" />
                     Resistencia: {band.resistance}
@@ -44,7 +44,7 @@ export function BandsScreen() {
       </ul>
 
       <Card tone="sage" as="section" className="p-5" aria-labelledby="band-safety-title">
-        <h2 id="band-safety-title" className="flex items-center gap-2 font-bold">
+        <h2 id="band-safety-title" className="font-serif flex items-center gap-2 font-semibold text-lg text-bloom-800">
           <ShieldCheck size={20} className="text-sage-700" aria-hidden="true" />
           Usa tus ligas con seguridad
         </h2>

@@ -86,3 +86,25 @@ describe('resumableProgress', () => {
     expect(resumableProgress('basura', 'a', now, 21)).toBeNull()
   })
 })
+
+describe('caminadora', () => {
+  it('no lleva descansos y cada subida trae su tramo plano en el temporizador', () => {
+    const steps = buildWorkout('i')
+    expect(steps.some((step) => step.kind === 'rest')).toBe(false)
+    const hill = steps.find((step) => step.kind === 'exercise' && step.exerciseId === 'treadmill-hill-interval')
+    expect(hill && hill.kind === 'exercise' && hill.phases).toEqual([
+      { label: 'Subida', seconds: 180 },
+      { label: 'Plano', seconds: 120 },
+    ])
+    expect(steps.filter((step) => step.kind === 'exercise' && step.exerciseId === 'treadmill-hill-interval')).toHaveLength(4)
+  })
+
+  it('el paseo largo marca los cambios de inclinación', () => {
+    const steady = buildWorkout('j').find((step) => step.kind === 'exercise' && step.exerciseId === 'treadmill-steady')
+    expect(steady && steady.kind === 'exercise' && steady.phases?.map((p) => p.label)).toEqual([
+      'Inclinación 4%',
+      'Inclinación 6%',
+      'Inclinación 4%',
+    ])
+  })
+})

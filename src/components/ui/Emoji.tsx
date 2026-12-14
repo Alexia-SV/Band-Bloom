@@ -10,7 +10,7 @@ interface EmojiProps {
   label?: string
 }
 
-/** Emoji 3D (imagen local). */
+/** Emoji plano de Fluent (imagen local). */
 export function Emoji({ name, size, className, label }: EmojiProps) {
   return (
     <img

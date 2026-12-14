@@ -3,7 +3,7 @@ import type { AppData, RoutineId, WorkoutSession } from '../types'
 import { buildDashboard } from './recommendation'
 import { createDefaultAppData, sanitizeAppData } from './storage'
 import { mergeCloud } from './sync'
-import { DAILY_WEEKLY_PLAN, DEFAULT_WEEKLY_PLAN } from '../data/weeklyPlan'
+import { DAILY_WEEKLY_PLAN, DEFAULT_WEEKLY_PLAN, PREVIOUS_DAILY_PLAN } from '../data/weeklyPlan'
 
 // Semana de referencia: lunes 19 a domingo 25 de octubre de 2026.
 const MONDAY = new Date(2026, 9, 19)
@@ -140,7 +140,22 @@ describe('sanitizeAppData', () => {
       expect(data.preferences.plan).toEqual(DAILY_WEEKLY_PLAN)
       expect(data.preferences.weeklyStrengthGoal).toBe(6)
       const tuesday = buildDashboard({ ...data, sessions: [session('a', '2026-10-19')] }, TUESDAY)
-      expect(tuesday.today).toMatchObject({ kind: 'strength', routineId: 'b', planned: true })
+      expect(tuesday.today).toMatchObject({ kind: 'strength', routineId: 'g', planned: true })
+    })
+
+    it('el plan diario de noviembre (versión 2, sin cambios) pasa al plan caminadora + fuerza', () => {
+      const data = createDefaultAppData()
+      const v2 = { ...data, preferences: { ...data.preferences, planVersion: 2, plan: { ...PREVIOUS_DAILY_PLAN }, weeklyStrengthGoal: 6 } }
+      const result = sanitizeAppData(JSON.parse(JSON.stringify(v2)))!
+      expect(result.preferences.plan).toEqual(DAILY_WEEKLY_PLAN)
+      expect(result.preferences.planVersion).toBe(3)
+    })
+
+    it('un plan de la versión 2 armado a mano se respeta', () => {
+      const data = createDefaultAppData()
+      const custom = { ...PREVIOUS_DAILY_PLAN, sat: { type: 'rest' as const } }
+      const v2 = { ...data, preferences: { ...data.preferences, planVersion: 2, plan: custom } }
+      expect(sanitizeAppData(JSON.parse(JSON.stringify(v2)))!.preferences.plan).toEqual(custom)
     })
 
     it('pasa una sola vez: si después eliges el de 3 días, se respeta', () => {
@@ -164,5 +179,60 @@ describe('sanitizeAppData', () => {
       const { merged } = mergeCloud(oldPlan(), [], local, 'cloud')
       expect(sanitizeAppData(merged)?.preferences.plan).toEqual(DAILY_WEEKLY_PLAN)
     })
+  })
+})
+
+describe('plan caminadora + fuerza y días especiales', () => {
+  const daily = () => withData({ preferences: { ...createDefaultAppData().preferences, plan: { ...DAILY_WEEKLY_PLAN }, weeklyStrengthGoal: 6 } })
+  // Semana del 7 al 13 de diciembre de 2026 (normal) y la del viaje (14 al 20).
+  const MON_DEC_7 = new Date(2026, 11, 7)
+  const FRI_DEC_11 = new Date(2026, 11, 11)
+  const SUN_DEC_13 = new Date(2026, 11, 13)
+
+  it('la caminadora del viernes se sugiere aunque ya se hizo el lunes (va dos veces en el plan)', () => {
+    const data = { ...daily(), sessions: [session('i', '2026-12-07'), session('g', '2026-12-08')] }
+    expect(buildDashboard(data, FRI_DEC_11).today).toMatchObject({ kind: 'strength', routineId: 'i', planned: true })
+  })
+
+  it('el lunes toca caminadora y el domingo estiramiento', () => {
+    expect(buildDashboard(daily(), MON_DEC_7).today).toMatchObject({ kind: 'strength', routineId: 'i' })
+    expect(buildDashboard(daily(), SUN_DEC_13).today).toEqual({ kind: 'routine', routineId: 'stretch' })
+  })
+
+  it('el estiramiento hecho el domingo deja el día listo', () => {
+    const data = { ...daily(), sessions: [session('stretch', '2026-12-13')] }
+    expect(buildDashboard(data, SUN_DEC_13).today).toEqual({ kind: 'done-today', routineId: 'stretch' })
+  })
+
+  it('viaje: el jueves 17 toca movilidad completa y el sábado 19 la rutina del hotel', () => {
+    const thu = buildDashboard(daily(), new Date(2026, 11, 17))
+    expect(thu.today).toEqual({ kind: 'routine', routineId: 'mobility-full' })
+    expect(thu.special?.label).toMatch(/Viaje/)
+    const sat = buildDashboard(daily(), new Date(2026, 11, 19))
+    expect(sat.today).toEqual({ kind: 'routine', routineId: 'k' })
+    expect(sat.special?.fallback).toBe('mobility-full')
+  })
+
+  it('en el viaje, hacer el plan B deja el día listo', () => {
+    const data = { ...daily(), sessions: [session('mobility-full', '2026-12-18')] }
+    expect(buildDashboard(data, new Date(2026, 11, 18)).today).toEqual({ kind: 'done-today', routineId: 'mobility-full' })
+  })
+
+  it('la semana del viaje muestra en la tira lo que toca cada día', () => {
+    const week = buildDashboard(daily(), new Date(2026, 11, 14)).week
+    expect(week.map((d) => d.routineId)).toEqual(['i', 'g', 'j', 'mobility-full', 'i', 'k', 'stretch'])
+    expect(week.filter((d) => d.special).map((d) => d.date)).toEqual(['2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20'])
+  })
+
+  it('Navidad y Año Nuevo: solo movilidad', () => {
+    expect(buildDashboard(daily(), new Date(2026, 11, 25)).today).toEqual({ kind: 'routine', routineId: 'mobility-full' })
+    expect(buildDashboard(daily(), new Date(2027, 0, 1)).today).toEqual({ kind: 'routine', routineId: 'mobility-full' })
+  })
+
+  it('del 23 al 2 de enero: la rutina del plan si puedes, con movilidad como plan B', () => {
+    const tue = buildDashboard(daily(), new Date(2026, 11, 29))
+    expect(tue.today).toMatchObject({ kind: 'strength', routineId: 'g' })
+    expect(tue.special).toMatchObject({ label: 'Fiestas', fallback: 'mobility-full' })
+    expect(buildDashboard(daily(), new Date(2027, 0, 4)).special).toBeNull()
   })
 })

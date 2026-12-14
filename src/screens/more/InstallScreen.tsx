@@ -29,7 +29,7 @@ function Step({ number, children }: { number: number; children: ReactNode }) {
 function Platform({ icon: Icon, title, children, highlight }: { icon: typeof Smartphone; title: string; children: ReactNode; highlight?: boolean }) {
   return (
     <Card as="section" className={cn('p-5', highlight && 'ring-2 ring-bloom-300')}>
-      <h2 className="flex items-center gap-2 font-bold">
+      <h2 className="font-serif flex items-center gap-2 font-semibold text-lg text-bloom-800">
         <Icon size={20} className="text-bloom-600" aria-hidden="true" /> {title}
       </h2>
       <ol className="mt-3 space-y-3">{children}</ol>
@@ -89,7 +89,7 @@ export function InstallScreen() {
       </Platform>
 
       <Card tone="lavender" as="section" className="p-5" aria-labelledby="install-tips">
-        <h2 id="install-tips" className="font-bold">
+        <h2 id="install-tips" className="font-serif font-semibold text-lg text-bloom-800">
           Bueno saber
         </h2>
         <ul className="mt-3 space-y-3 text-sm text-ink-700">

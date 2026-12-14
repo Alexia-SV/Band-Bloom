@@ -6,7 +6,7 @@ import { ConsistencyChart } from '../components/progress/ConsistencyChart'
 import { SessionHistory } from '../components/progress/SessionHistory'
 import { StatCard } from '../components/progress/StatCard'
 import { Card } from '../components/ui/Card'
-import { Emoji } from '../components/ui/Emoji'
+import catFace from '../assets/cats/gata-calica-cara.svg'
 import { ScreenHeader } from '../components/ui/ScreenHeader'
 import { SegmentedTabs } from '../components/ui/SegmentedTabs'
 import { addDays, capitalize, parseISODate, startOfWeek, toISODate, weekDates } from '../lib/dates'
@@ -35,13 +35,15 @@ function monthLabel(year: number, month: number): string {
 
 function Encouragement() {
   return (
-    <Card tone="peach" className="flex items-start gap-3 p-4">
-      <Emoji name="glowing-star" size={30} />
-      <p className="text-sm text-ink-700">
-        <strong className="block text-ink-900">¡Vas muy bien!</strong>
-        La constancia también se construye con pasos pequeños. 💜
-      </p>
-    </Card>
+    <div className="rounded-card bg-chalk p-[7px]">
+      <div className="flex items-center gap-3 rounded-[13px] border-[1.5px] border-dashed border-[#8c6f6a] px-3.5 py-3 text-bloom-50">
+        <p className="min-w-0 flex-1">
+          <strong className="block font-hand text-[26px] font-medium leading-none">¡Vas muy bien!</strong>
+          <span className="mt-1 block text-[12.5px] text-chalk-soft">La constancia también se construye con pasos pequeños.</span>
+        </p>
+        <img src={catFace} alt="" className="h-[38px] w-[54px] shrink-0" />
+      </div>
+    </div>
   )
 }
 
@@ -74,7 +76,7 @@ export function ProgressScreen() {
 
   return (
     <div className="space-y-5">
-      <ScreenHeader title="Mi progreso" subtitle="Solo lo que realmente hiciste, sin números inventados." />
+      <ScreenHeader title="Mi progreso" subtitle="Solo lo que realmente hiciste, sin números inventados." cat="sleep" />
 
       <SegmentedTabs label="Periodo" options={VIEWS} value={view} onChange={setView} panelId={panelId} />
 
@@ -82,7 +84,7 @@ export function ProgressScreen() {
         {view === 'week' && (
           <>
             <Card as="section" className="space-y-4 p-5" aria-labelledby="week-calendar-title">
-              <h2 id="week-calendar-title" className="font-bold">
+              <h2 id="week-calendar-title" className="font-serif font-semibold text-lg text-bloom-800">
                 Semana del {parseISODate(weekStart).getDate()} al {parseISODate(weekEnd).getDate()}
               </h2>
               <ActivityCalendar rows={[weekDates(now)]} activity={activity} today={today} label="Actividad de esta semana" />
@@ -123,11 +125,11 @@ export function ProgressScreen() {
                   type="button"
                   onClick={() => setMonthOffset((offset) => offset - 1)}
                   aria-label="Mes anterior"
-                  className="inline-flex size-11 items-center justify-center rounded-full transition hover:bg-bloom-50"
+                  className="inline-flex size-11 items-center justify-center rounded-full border-[1.5px] border-ink-200 bg-white text-bloom-600 transition hover:bg-ink-100"
                 >
                   <ChevronLeft size={20} aria-hidden="true" />
                 </button>
-                <h2 id="month-title" className="font-bold" aria-live="polite">
+                <h2 id="month-title" className="font-serif font-semibold text-lg text-bloom-800" aria-live="polite">
                   {monthLabel(shown.getFullYear(), shown.getMonth())}
                 </h2>
                 <button
@@ -135,7 +137,7 @@ export function ProgressScreen() {
                   onClick={() => setMonthOffset((offset) => offset + 1)}
                   disabled={monthOffset >= 0}
                   aria-label="Mes siguiente"
-                  className="inline-flex size-11 items-center justify-center rounded-full transition hover:bg-bloom-50 disabled:opacity-30 disabled:hover:bg-transparent"
+                  className="inline-flex size-11 items-center justify-center rounded-full border-[1.5px] border-ink-200 bg-white text-bloom-600 transition hover:bg-ink-100 disabled:opacity-30 disabled:hover:bg-white"
                 >
                   <ChevronRight size={20} aria-hidden="true" />
                 </button>
@@ -150,7 +152,7 @@ export function ProgressScreen() {
             </Card>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <StatCard emoji="flexed-biceps" tone="lavender" value={String(month.strength)} label="Rutinas A, B o C" />
+              <StatCard emoji="flexed-biceps" tone="lavender" value={String(month.strength)} label="Rutinas de fuerza" />
               <StatCard emoji="stopwatch" tone="rose" value={String(month.short)} label="Rutinas cortas" />
               <StatCard emoji="seedling" tone="sage" value={String(month.mobility)} label="Movilidad" />
               <StatCard emoji="crescent-moon" tone="lavender" value={String(month.restDays)} label="Descansos marcados" />
