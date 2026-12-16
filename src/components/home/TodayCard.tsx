@@ -204,9 +204,10 @@ function RoutineBody({ routine, onMarkRest, children }: { routine: Routine; onMa
           {shown.map((item, i) => (
             <li key={`${item.exerciseId}-${i}`} className="flex items-baseline gap-2.5">
               <span className="w-[18px] shrink-0 font-serif text-base font-semibold text-bloom-600">{i + 1}</span>
-              <span className="min-w-0">
+              <span className="min-w-0 break-words">
                 {getExercise(item.exerciseId)?.name}{' '}
-                <span className="whitespace-nowrap font-bold text-ink-500">
+                {/* Los tiempos cortos no se parten; los largos (tramos de caminadora) sí, para no encimarse con los botones. */}
+                <span className={cn('font-bold text-ink-500', item.target.length <= 24 && 'whitespace-nowrap')}>
                   · {item.sets > 1 ? `${item.sets} × ${item.target}` : item.target}
                 </span>
               </span>
